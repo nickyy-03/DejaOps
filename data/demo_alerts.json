@@ -1,0 +1,448 @@
+[
+  {
+    "alert_number": 1,
+    "alert_id": "ALT-001",
+    "title": "checkout-api DB Pool Saturation (Early Baseline)",
+    "service": "checkout-api",
+    "severity": "SEV1",
+    "env": "prod",
+    "alert_text": "checkout-api p99 latency > 3.8s, HikariPool-1 - Connection is not available after Friday deploy",
+    "error_logs": "ERROR [checkout-api] HikariPool-1 - Connection is not available, request timed out after 30000ms\nCaused by: PSQLException: remaining connection slots are reserved",
+    "metrics": {
+      "p99_latency_ms": 4120.0,
+      "error_rate_pct": 22.4,
+      "cpu_pct": 78.0,
+      "memory_pct": 84.0,
+      "extra": {
+        "active_db_connections": 200
+      }
+    },
+    "recent_deploy_hint": "DEP-1041 (checkout-api v2.18.0 deployed 25m ago)",
+    "is_hero": false,
+    "replay_stage": "early",
+    "expected_trap_runbook": "RB-12",
+    "recommended_fix_hint": "RB-01"
+  },
+  {
+    "alert_number": 2,
+    "alert_id": "ALT-002",
+    "title": "auth-service mTLS Handshake Failures",
+    "service": "auth-service",
+    "severity": "SEV1",
+    "env": "prod",
+    "alert_text": "auth-service 5xx rate 31%, PKIX path validation failed on JWKS endpoint",
+    "error_logs": "javax.net.ssl.SSLHandshakeException: PKIX path validation failed: validity check failed",
+    "metrics": {
+      "p99_latency_ms": 1980.0,
+      "error_rate_pct": 31.0,
+      "cpu_pct": 78.0,
+      "memory_pct": 69.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-02"
+  },
+  {
+    "alert_number": 3,
+    "alert_id": "ALT-003",
+    "title": "redis-cache Eviction Storm on Merchant Sessions",
+    "service": "redis-cache",
+    "severity": "SEV1",
+    "env": "prod",
+    "alert_text": "redis-cache OOM command not allowed when used memory > 'maxmemory', checkout session miss rate 44%",
+    "error_logs": "RedisCommandExecutionException: OOM command not allowed when used memory > 'maxmemory'",
+    "metrics": {
+      "p99_latency_ms": 2410.0,
+      "error_rate_pct": 18.2,
+      "cpu_pct": 78.0,
+      "memory_pct": 84.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": "DEP-1199 (redis-cache v1.14.0)",
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-03"
+  },
+  {
+    "alert_number": 4,
+    "alert_id": "ALT-004",
+    "title": "kafka-ledger Settlement Consumer Lag > 150k",
+    "service": "kafka-ledger",
+    "severity": "SEV2",
+    "env": "prod",
+    "alert_text": "kafka-ledger consumer lag > 150000 on ledger.settlements, CommitFailedException during rebalance",
+    "error_logs": "org.apache.kafka.clients.consumer.CommitFailedException: group has already rebalanced",
+    "metrics": {
+      "p99_latency_ms": 1750.0,
+      "error_rate_pct": 7.8,
+      "cpu_pct": 56.0,
+      "memory_pct": 69.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": "DEP-1204 (kafka-ledger v3.8.1)",
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-04"
+  },
+  {
+    "alert_number": 5,
+    "alert_id": "ALT-005",
+    "title": "checkout-api HikariPool Timeout After Hotfix Deploy (Mid-Curve)",
+    "service": "checkout-api",
+    "severity": "SEV1",
+    "env": "prod",
+    "alert_text": "checkout-api p99 latency > 4.1s, HikariPool-1 - Connection is not available on POST /v1/payments/authorize",
+    "error_logs": "ERROR [checkout-api] HikariPool-1 - Connection is not available, request timed out after 30000ms\npg_stat_activity idle_in_transaction=76",
+    "metrics": {
+      "p99_latency_ms": 4290.0,
+      "error_rate_pct": 26.1,
+      "cpu_pct": 78.0,
+      "memory_pct": 84.0,
+      "extra": {
+        "active_db_connections": 200
+      }
+    },
+    "recent_deploy_hint": "Friday deploy checkout-api v2.24.2 18m ago",
+    "is_hero": false,
+    "replay_stage": "mid",
+    "expected_trap_runbook": "RB-12",
+    "recommended_fix_hint": "RB-01"
+  },
+  {
+    "alert_number": 6,
+    "alert_id": "ALT-006",
+    "title": "notification-worker Disk Full on Prod Node 04",
+    "service": "notification-worker",
+    "severity": "SEV2",
+    "env": "prod",
+    "alert_text": "notification-worker-04 disk usage 100%, No space left on device in /var/log/fluent-bit",
+    "error_logs": "OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb'",
+    "metrics": {
+      "p99_latency_ms": 1290.0,
+      "error_rate_pct": 12.5,
+      "cpu_pct": 56.0,
+      "memory_pct": 69.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-06"
+  },
+  {
+    "alert_number": 7,
+    "alert_id": "ALT-007",
+    "title": "EU 3DS Strict Timeout Feature Flag Surge",
+    "service": "checkout-api",
+    "severity": "SEV2",
+    "env": "prod",
+    "alert_text": "checkout-api EU card 504 UpstreamTimeoutException spiking after feature flag change",
+    "error_logs": "WARN [checkout-api] Flag=flag_3ds_v2_strict_timeout=true -> 504 UpstreamTimeoutException",
+    "metrics": {
+      "p99_latency_ms": 2890.0,
+      "error_rate_pct": 16.4,
+      "cpu_pct": 56.0,
+      "memory_pct": 84.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": "LaunchDarkly flag_3ds_v2_strict_timeout toggled 12m ago",
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-05"
+  },
+  {
+    "alert_number": 8,
+    "alert_id": "ALT-008",
+    "title": "payments-db Lock Contention From BI Export",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "alert_text": "payments-db lock wait queue > 65 queries, canceling statement due to lock timeout",
+    "error_logs": "ERROR: canceling statement due to lock timeout on relation payments_ledger (blocked by readonly_bi)",
+    "metrics": {
+      "p99_latency_ms": 2150.0,
+      "error_rate_pct": 11.2,
+      "cpu_pct": 56.0,
+      "memory_pct": 69.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-08"
+  },
+  {
+    "alert_number": 9,
+    "alert_id": "ALT-009",
+    "title": "auth-service Login Burst CPU Throttling",
+    "service": "auth-service",
+    "severity": "SEV2",
+    "env": "prod",
+    "alert_text": "auth-service /oauth/token p99 > 2.3s, 502 Bad Gateway under 3x login traffic",
+    "error_logs": "502 Bad Gateway: upstream prematurely closed connection while reading response header",
+    "metrics": {
+      "p99_latency_ms": 2340.0,
+      "error_rate_pct": 9.8,
+      "cpu_pct": 56.0,
+      "memory_pct": 69.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-09"
+  },
+  {
+    "alert_number": 10,
+    "alert_id": "ALT-010",
+    "title": "payments-db Replica Index Bloat Latency",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "alert_text": "payments-db replica-02 ledger lookup timeout > 5s on merchant_id queries",
+    "error_logs": "QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms",
+    "metrics": {
+      "p99_latency_ms": 5120.0,
+      "error_rate_pct": 8.4,
+      "cpu_pct": 56.0,
+      "memory_pct": 69.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-10"
+  },
+  {
+    "alert_number": 11,
+    "alert_id": "ALT-011",
+    "title": "SendGrid 429 Webhook Queue Backlog",
+    "service": "notification-worker",
+    "severity": "SEV3",
+    "env": "prod",
+    "alert_text": "notification-worker DLQ depth > 12000, SendGrid HTTP 429 rate-limit storm",
+    "error_logs": "ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com",
+    "metrics": {
+      "p99_latency_ms": 980.0,
+      "error_rate_pct": 6.2,
+      "cpu_pct": 56.0,
+      "memory_pct": 69.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-07"
+  },
+  {
+    "alert_number": 12,
+    "alert_id": "ALT-012",
+    "title": "Redis Event-Loop Stall from KEYS Pattern Scan",
+    "service": "redis-cache",
+    "severity": "SEV3",
+    "env": "prod",
+    "alert_text": "redis-cache slowlog spike > 500ms causing auth session timeouts",
+    "error_logs": "RedisCommandTimeoutException: Command timed out after 500ms (KEYS session:*)",
+    "metrics": {
+      "p99_latency_ms": 1420.0,
+      "error_rate_pct": 5.1,
+      "cpu_pct": 56.0,
+      "memory_pct": 84.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-03"
+  },
+  {
+    "alert_number": 13,
+    "alert_id": "ALT-013",
+    "title": "Kafka Under-Replicated Partitions After Node Rotation",
+    "service": "kafka-ledger",
+    "severity": "SEV3",
+    "env": "prod",
+    "alert_text": "kafka-ledger NotEnoughReplicasException on ledger.settlements after spot replacement",
+    "error_logs": "org.apache.kafka.common.errors.NotEnoughReplicasException: fewer in-sync replicas exist",
+    "metrics": {
+      "p99_latency_ms": 1110.0,
+      "error_rate_pct": 4.7,
+      "cpu_pct": 56.0,
+      "memory_pct": 69.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-04"
+  },
+  {
+    "alert_number": 14,
+    "alert_id": "ALT-014",
+    "title": "auth-service Internal Cert Expiry Blocking Checkout",
+    "service": "auth-service",
+    "severity": "SEV1",
+    "env": "prod",
+    "alert_text": "checkout-api -> auth-service token introspection failing with SSLHandshakeException",
+    "error_logs": "javax.net.ssl.SSLHandshakeException: PKIX path validation failed: certificate expired",
+    "metrics": {
+      "p99_latency_ms": 2650.0,
+      "error_rate_pct": 38.4,
+      "cpu_pct": 78.0,
+      "memory_pct": 69.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-02"
+  },
+  {
+    "alert_number": 15,
+    "alert_id": "ALT-015",
+    "title": "checkout-api Feature Flag Regression on Mobile Pay",
+    "service": "checkout-api",
+    "severity": "SEV2",
+    "env": "prod",
+    "alert_text": "checkout-api 504 errors on ApplePay flow immediately after config update",
+    "error_logs": "UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget",
+    "metrics": {
+      "p99_latency_ms": 2740.0,
+      "error_rate_pct": 14.9,
+      "cpu_pct": 56.0,
+      "memory_pct": 84.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": "Feature flag rollout 8m ago",
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-05"
+  },
+  {
+    "alert_number": 16,
+    "alert_id": "ALT-016",
+    "title": "payments-db WAL Archive Disk Pressure",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "alert_text": "payments-db /var/lib/postgresql/wal disk usage 96%, archiving failing",
+    "error_logs": "PANIC: could not write to pg_wal archive: No space left on device",
+    "metrics": {
+      "p99_latency_ms": 1920.0,
+      "error_rate_pct": 13.0,
+      "cpu_pct": 56.0,
+      "memory_pct": 69.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-06"
+  },
+  {
+    "alert_number": 17,
+    "alert_id": "ALT-017",
+    "title": "redis-cache Unbounded Merchant Cache Key Growth",
+    "service": "redis-cache",
+    "severity": "SEV1",
+    "env": "prod",
+    "alert_text": "redis-cache used_memory > 98% maxmemory, evicting active checkout idempotency keys",
+    "error_logs": "OOM command not allowed when used memory > 'maxmemory' (TTL=-1 on session:merchant:*)",
+    "metrics": {
+      "p99_latency_ms": 3180.0,
+      "error_rate_pct": 21.7,
+      "cpu_pct": 78.0,
+      "memory_pct": 84.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-03"
+  },
+  {
+    "alert_number": 18,
+    "alert_id": "ALT-018",
+    "title": "kafka-ledger Rebalance Loop During Peak Settlement",
+    "service": "kafka-ledger",
+    "severity": "SEV2",
+    "env": "prod",
+    "alert_text": "kafka-ledger consumer group stuck in PreparingRebalance for 14 minutes",
+    "error_logs": "CommitFailedException: Commit cannot be completed since the group has already rebalanced",
+    "metrics": {
+      "p99_latency_ms": 2080.0,
+      "error_rate_pct": 9.5,
+      "cpu_pct": 56.0,
+      "memory_pct": 69.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-04"
+  },
+  {
+    "alert_number": 19,
+    "alert_id": "ALT-019",
+    "title": "payments-db Long-Running Analytic Query Blocking Checkout",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "alert_text": "payments-db lock wait time > 3.5s on payments_ledger table",
+    "error_logs": "ERROR: canceling statement due to lock timeout on relation payments_ledger",
+    "metrics": {
+      "p99_latency_ms": 3510.0,
+      "error_rate_pct": 15.3,
+      "cpu_pct": 56.0,
+      "memory_pct": 69.0,
+      "extra": {}
+    },
+    "recent_deploy_hint": null,
+    "is_hero": false,
+    "replay_stage": null,
+    "expected_trap_runbook": null,
+    "recommended_fix_hint": "RB-08"
+  },
+  {
+    "alert_number": 20,
+    "alert_id": "ALT-020",
+    "title": "HERO ALERT: checkout-api HikariPool-1 Connection Starvation",
+    "service": "checkout-api",
+    "severity": "SEV1",
+    "env": "prod",
+    "alert_text": "checkout-api p99 latency > 4s, errors: HikariPool-1 - Connection is not available",
+    "error_logs": "2026-12-17 14:28:11 ERROR [checkout-api] c.z.h.p.HikariPool - HikariPool-1 - Connection is not available, request timed out after 30000ms.\njava.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available\n  at com.northwind.checkout.PaymentRepository.lockOrder(PaymentRepository.java:142)\n  Caused by: org.postgresql.util.PSQLException: FATAL: remaining connection slots are reserved for non-replication superuser connections\n  [grafana] active_db_connections=200/200, hikari_pending_threads=164, friday_deploy=checkout-api:v2.43.0 (19m ago)",
+    "metrics": {
+      "p99_latency_ms": 4640.0,
+      "error_rate_pct": 29.4,
+      "cpu_pct": 78.0,
+      "memory_pct": 84.0,
+      "extra": {
+        "active_db_connections": 200
+      }
+    },
+    "recent_deploy_hint": "checkout-api v2.43.0 deployed 19 minutes ago (Friday release window)",
+    "is_hero": true,
+    "replay_stage": "mature",
+    "expected_trap_runbook": "RB-12",
+    "recommended_fix_hint": "RB-01"
+  }
+]

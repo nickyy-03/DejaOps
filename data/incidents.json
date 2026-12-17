@@ -1,0 +1,2480 @@
+[
+  {
+    "incident_id": "INC-2104",
+    "title": "Expired internal mTLS / JWKS TLS certificate on auth-service ingress (INC-2104)",
+    "service": "auth-service",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "expired_tls_certificate",
+    "root_cause_summary": "Expired internal mTLS / JWKS TLS certificate on auth-service ingress",
+    "symptoms": "Elevated error rate and latency on auth-service: SSLHandshakeException: PKIX path validation failed: CertPathValidatorException: validity check failed",
+    "error_signature": "SSLHandshakeException: PKIX path validation failed: CertPathValidatorException: validity check failed",
+    "error_logs": "javax.net.ssl.SSLHandshakeException: PKIX path validation failed (NotAfter expired 00:00Z)\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmUifQ.dummysig12345",
+    "metrics": {
+      "p99_latency_ms": 3035.6,
+      "error_rate_pct": 21.88,
+      "cpu_pct": 50.0,
+      "memory_pct": 70.0,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2025-12-26T14:15:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on auth-service (SEV1): SSLHandshakeException: PKIX path validation failed: CertPathValidatorE"
+      },
+      {
+        "timestamp": "2025-12-26T14:21:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana auth-service overview; pulling logs."
+      },
+      {
+        "timestamp": "2025-12-26T14:34:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-02: Renewed TLS certificate via cert-manager and reloaded ingress secret."
+      }
+    ],
+    "runbook_used": "RB-02",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Renewed TLS certificate via cert-manager and reloaded ingress secret.",
+    "time_to_resolve_min": 20,
+    "engineer": "Priya Nair",
+    "related_deploy_id": null,
+    "occurred_at": "2025-12-26T14:15:00Z",
+    "resolved_at": "2025-12-26T14:34:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2110",
+    "title": "Row-level lock contention from unthrottled BI analytics export (INC-2110)",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "blocking_bi_lock",
+    "root_cause_summary": "Row-level lock contention from unthrottled BI analytics export",
+    "symptoms": "payments-db degraded: canceling statement due to lock timeout on relation payments_ledger",
+    "error_signature": "canceling statement due to lock timeout on relation payments_ledger",
+    "error_logs": "2026-01-05 11:00:00 ERROR [payments-db] canceling statement due to lock timeout on relation payments_ledger\n  host=payments-db-prod-01.internal",
+    "metrics": {
+      "p99_latency_ms": 923.6,
+      "error_rate_pct": 4.82,
+      "cpu_pct": 71.1,
+      "memory_pct": 58.1,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-01-05T11:00:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for payments-db."
+      },
+      {
+        "timestamp": "2026-01-05T11:06:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-01-05T11:19:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-08: Cancelled blocking readonly_bi query PID via pg_cancel_backend."
+      }
+    ],
+    "runbook_used": "RB-08",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Cancelled blocking readonly_bi query PID via pg_cancel_backend.",
+    "time_to_resolve_min": 36,
+    "engineer": "Devon Brooks",
+    "related_deploy_id": null,
+    "occurred_at": "2026-01-05T11:00:00Z",
+    "resolved_at": "2026-01-05T11:36:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2112",
+    "title": "Redis OOM eviction storm triggered by un-expiring merchant session keys (INC-2112)",
+    "service": "redis-cache",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "redis_eviction_storm",
+    "root_cause_summary": "Redis OOM eviction storm triggered by un-expiring merchant session keys",
+    "symptoms": "Elevated error rate and latency on redis-cache: OOM command not allowed when used memory > 'maxmemory'",
+    "error_signature": "OOM command not allowed when used memory > 'maxmemory'",
+    "error_logs": "io.lettuce.core.RedisCommandExecutionException: OOM command not allowed when used memory > 'maxmemory'\nINFO stats: evicted_keys=482910 used_memory_human=15.98G",
+    "metrics": {
+      "p99_latency_ms": 3729.6,
+      "error_rate_pct": 16.04,
+      "cpu_pct": 68.0,
+      "memory_pct": 91.2,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-01-05T12:15:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on redis-cache (SEV1): OOM command not allowed when used memory > 'maxmemory'"
+      },
+      {
+        "timestamp": "2026-01-05T12:21:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana redis-cache overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-01-05T12:34:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-03: Backfilled 24h TTL on session:merchant:* keys and rolled back cache writer change."
+      }
+    ],
+    "runbook_used": "RB-03",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Backfilled 24h TTL on session:merchant:* keys and rolled back cache writer change.",
+    "time_to_resolve_min": 27,
+    "engineer": "Marcus Vance",
+    "related_deploy_id": null,
+    "occurred_at": "2026-01-05T12:15:00Z",
+    "resolved_at": "2026-01-05T12:43:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2210",
+    "title": "checkout-api p99 latency > 4s \u2014 HikariPool-1 connection starvation (INC-2210)",
+    "service": "checkout-api",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "db_connection_pool_exhaustion",
+    "root_cause_summary": "Leaked or long-held Postgres connections introduced by recent checkout-api deployment exhausted HikariPool-1.",
+    "symptoms": "checkout-api p99 latency > 4.2s, HTTP 503 spikes on POST /v1/payments/authorize, HikariPool-1 pending threads > 120.",
+    "error_signature": "HikariPool-1 - Connection is not available, request timed out after 30000ms",
+    "error_logs": "2026 ERROR [checkout-api] c.z.h.p.HikariPool - HikariPool-1 - Connection is not available, request timed out after 30000ms.\njava.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available\n  at com.northwind.checkout.PaymentRepository.lockOrder(PaymentRepository.java:142)\n  Caused by: org.postgresql.util.PSQLException: FATAL: remaining connection slots are reserved\n  [debug-env] datasource=postgresql://np_app:SuperSecretPass99@payments-db.internal:5432/payments",
+    "metrics": {
+      "p99_latency_ms": 4380.0,
+      "error_rate_pct": 24.6,
+      "cpu_pct": 41.0,
+      "memory_pct": 73.5,
+      "extra": {
+        "active_db_connections": 200,
+        "hikari_pending_threads": 145,
+        "pg_idle_in_tx": 89
+      }
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-01-16T17:12:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "PagerDuty SEV1 fired for checkout-api p99=4.4s after DEP-1041 went live."
+      },
+      {
+        "timestamp": "2026-01-16T17:18:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Confirmed pg_stat_activity maxed out on payments-db with idle-in-transaction connections."
+      },
+      {
+        "timestamp": "2026-01-16T17:31:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "RB-12 restart payments-db FAILED for INC-2210: HikariPool-1 saturated again 9 minutes later. Rollback of v2.18.0 fixed it."
+      }
+    ],
+    "runbook_used": "RB-12",
+    "runbook_outcome": "failed",
+    "failed_attempts": [
+      "RB-12 (Restart payments-db) FAILED: pool exhausted again within 10 minutes after restart; caused 4-min total checkout blackout."
+    ],
+    "resolution": "Rolled back checkout-api DEP-1041 (v2.18.0) and raised HikariPool maximumPoolSize from 20 to 35 via RB-01.",
+    "time_to_resolve_min": 48,
+    "engineer": "Priya Nair",
+    "related_deploy_id": "DEP-1041",
+    "occurred_at": "2026-01-16T17:12:00Z",
+    "resolved_at": "2026-01-16T18:00:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2121",
+    "title": "CPU throttling on auth-service during morning merchant login burst (INC-2121)",
+    "service": "auth-service",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "oauth_burst_cpu_throttle",
+    "root_cause_summary": "CPU throttling on auth-service during morning merchant login burst",
+    "symptoms": "auth-service degraded: 502 Bad Gateway: upstream prematurely closed connection on /oauth/token",
+    "error_signature": "502 Bad Gateway: upstream prematurely closed connection on /oauth/token",
+    "error_logs": "2026-01-19 20:00:00 ERROR [auth-service] 502 Bad Gateway: upstream prematurely closed connection on /oauth/token\n  host=auth-service-prod-02.internal",
+    "metrics": {
+      "p99_latency_ms": 1908.0,
+      "error_rate_pct": 11.76,
+      "cpu_pct": 78.6,
+      "memory_pct": 57.2,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-01-19T20:00:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for auth-service."
+      },
+      {
+        "timestamp": "2026-01-19T20:06:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-01-19T20:19:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-09: Scaled auth-service HPA minReplicas to 12 and warmed JWKS cache."
+      }
+    ],
+    "runbook_used": "RB-09",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Scaled auth-service HPA minReplicas to 12 and warmed JWKS cache.",
+    "time_to_resolve_min": 51,
+    "engineer": "Kenji Takahashi",
+    "related_deploy_id": null,
+    "occurred_at": "2026-01-19T20:00:00Z",
+    "resolved_at": "2026-01-19T20:51:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2120",
+    "title": "Kafka consumer group lag spike after partition rebalance storm (INC-2120)",
+    "service": "kafka-ledger",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "kafka_rebalance_lag",
+    "root_cause_summary": "Kafka consumer group lag spike after partition rebalance storm",
+    "symptoms": "Elevated error rate and latency on kafka-ledger: CommitFailedException: Commit cannot be completed since the group has already rebalanced",
+    "error_signature": "CommitFailedException: Commit cannot be completed since the group has already rebalanced",
+    "error_logs": "org.apache.kafka.clients.consumer.CommitFailedException: Commit cannot be completed since the group has already rebalanced\nlag=184220 topic=ledger.settlements",
+    "metrics": {
+      "p99_latency_ms": 2152.8,
+      "error_rate_pct": 14.01,
+      "cpu_pct": 89.2,
+      "memory_pct": 84.7,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-01-21T14:15:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on kafka-ledger (SEV2): CommitFailedException: Commit cannot be completed since the group has "
+      },
+      {
+        "timestamp": "2026-01-21T14:21:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana kafka-ledger overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-01-21T14:34:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-04: Reduced max.poll.records=100, raised max.poll.interval.ms=600000, enabled CooperativeStickyAssignor."
+      }
+    ],
+    "runbook_used": "RB-04",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Reduced max.poll.records=100, raised max.poll.interval.ms=600000, enabled CooperativeStickyAssignor.",
+    "time_to_resolve_min": 40,
+    "engineer": "Elena Rostova",
+    "related_deploy_id": null,
+    "occurred_at": "2026-01-21T14:15:00Z",
+    "resolved_at": "2026-01-21T14:49:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2132",
+    "title": "Slow ledger lookups due to bloated index on payments-db read replica (INC-2132)",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "corrupted_btree_index",
+    "root_cause_summary": "Slow ledger lookups due to bloated index on payments-db read replica",
+    "symptoms": "payments-db degraded: QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms",
+    "error_signature": "QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms",
+    "error_logs": "2026-01-31 21:00:00 ERROR [payments-db] QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms\n  host=payments-db-prod-03.internal",
+    "metrics": {
+      "p99_latency_ms": 1618.0,
+      "error_rate_pct": 7.02,
+      "cpu_pct": 81.6,
+      "memory_pct": 52.1,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-01-31T21:00:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for payments-db."
+      },
+      {
+        "timestamp": "2026-01-31T21:06:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-01-31T21:19:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-10: Drained replica-02 and ran REINDEX INDEX CONCURRENTLY idx_ledger_merchant_created."
+      }
+    ],
+    "runbook_used": "RB-10",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Drained replica-02 and ran REINDEX INDEX CONCURRENTLY idx_ledger_merchant_created.",
+    "time_to_resolve_min": 42,
+    "engineer": "Sofia Alvarez",
+    "related_deploy_id": null,
+    "occurred_at": "2026-01-31T21:00:00Z",
+    "resolved_at": "2026-01-31T21:42:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2128",
+    "title": "504 Gateway Timeout surge on EU cards after strict 3DS v2 feature flag enabled (INC-2128)",
+    "service": "checkout-api",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "bad_feature_flag",
+    "root_cause_summary": "504 Gateway Timeout surge on EU cards after strict 3DS v2 feature flag enabled",
+    "symptoms": "Elevated error rate and latency on checkout-api: UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget",
+    "error_signature": "UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget",
+    "error_logs": "WARN [checkout-api] Flag=flag_3ds_v2_strict_timeout evaluated=true -> 504 UpstreamTimeoutException",
+    "metrics": {
+      "p99_latency_ms": 3399.9,
+      "error_rate_pct": 12.14,
+      "cpu_pct": 64.7,
+      "memory_pct": 96.6,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-02-03T17:15:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on checkout-api (SEV2): UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget"
+      },
+      {
+        "timestamp": "2026-02-03T17:21:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana checkout-api overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-02-03T17:34:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-05: Disabled LaunchDarkly flag flag_3ds_v2_strict_timeout in production."
+      }
+    ],
+    "runbook_used": "RB-05",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Disabled LaunchDarkly flag flag_3ds_v2_strict_timeout in production.",
+    "time_to_resolve_min": 18,
+    "engineer": "Devon Brooks",
+    "related_deploy_id": null,
+    "occurred_at": "2026-02-03T17:15:00Z",
+    "resolved_at": "2026-02-03T17:26:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2143",
+    "title": "SendGrid 429 rate-limit causing webhook retry queue backup (INC-2143)",
+    "service": "notification-worker",
+    "severity": "SEV3",
+    "env": "prod",
+    "root_cause_slug": "smtp_provider_rate_limit",
+    "root_cause_summary": "SendGrid 429 rate-limit causing webhook retry queue backup",
+    "symptoms": "notification-worker degraded: ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com",
+    "error_signature": "ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com",
+    "error_logs": "2026-02-13 11:00:00 ERROR [notification-worker] ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com\n  host=notification-worker-prod-01.internal",
+    "metrics": {
+      "p99_latency_ms": 2534.1,
+      "error_rate_pct": 11.97,
+      "cpu_pct": 40.9,
+      "memory_pct": 57.3,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-02-13T11:00:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Received SEV3 alert for notification-worker."
+      },
+      {
+        "timestamp": "2026-02-13T11:06:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-02-13T11:19:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-07: Enabled NOTIFICATION_RETRY_JITTER=true and drained poisoned payloads to DLQ."
+      }
+    ],
+    "runbook_used": "RB-07",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Enabled NOTIFICATION_RETRY_JITTER=true and drained poisoned payloads to DLQ.",
+    "time_to_resolve_min": 40,
+    "engineer": "Liam O'Connor",
+    "related_deploy_id": null,
+    "occurred_at": "2026-02-13T11:00:00Z",
+    "resolved_at": "2026-02-13T11:40:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2136",
+    "title": "Disk saturation (/var/log full) halting webhook worker and WAL shipper (INC-2136)",
+    "service": "notification-worker",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "disk_full_logging_node",
+    "root_cause_summary": "Disk saturation (/var/log full) halting webhook worker and WAL shipper",
+    "symptoms": "Elevated error rate and latency on notification-worker: OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb'",
+    "error_signature": "OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb'",
+    "error_logs": "CRITICAL [notification-worker-04] OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb' (df / = 100%)",
+    "metrics": {
+      "p99_latency_ms": 3293.1,
+      "error_rate_pct": 24.37,
+      "cpu_pct": 82.1,
+      "memory_pct": 70.0,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-02-20T12:15:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on notification-worker (SEV2): OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buff"
+      },
+      {
+        "timestamp": "2026-02-20T12:21:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana notification-worker overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-02-20T12:34:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-06: Vacuumed systemd journal to 500M and cleared stale fluent-bit buffer chunks."
+      }
+    ],
+    "runbook_used": "RB-06",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Vacuumed systemd journal to 500M and cleared stale fluent-bit buffer chunks.",
+    "time_to_resolve_min": 19,
+    "engineer": "Kenji Takahashi",
+    "related_deploy_id": null,
+    "occurred_at": "2026-02-20T12:15:00Z",
+    "resolved_at": "2026-02-20T12:37:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2154",
+    "title": "Under-replicated partitions after spot-node rotation on kafka-ledger (INC-2154)",
+    "service": "kafka-ledger",
+    "severity": "SEV3",
+    "env": "prod",
+    "root_cause_slug": "broker_isr_shrink",
+    "root_cause_summary": "Under-replicated partitions after spot-node rotation on kafka-ledger",
+    "symptoms": "kafka-ledger degraded: NotEnoughReplicasException: Messages are rejected since fewer in-sync replicas exist",
+    "error_signature": "NotEnoughReplicasException: Messages are rejected since fewer in-sync replicas exist",
+    "error_logs": "2026-03-02 18:00:00 ERROR [kafka-ledger] NotEnoughReplicasException: Messages are rejected since fewer in-sync replicas exist\n  host=kafka-ledger-prod-02.internal",
+    "metrics": {
+      "p99_latency_ms": 1783.6,
+      "error_rate_pct": 5.34,
+      "cpu_pct": 48.5,
+      "memory_pct": 85.1,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-03-02T18:00:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Received SEV3 alert for kafka-ledger."
+      },
+      {
+        "timestamp": "2026-03-02T18:06:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-03-02T18:19:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-04: Completed partition reassignment and waited for ISR catch-up."
+      }
+    ],
+    "runbook_used": "RB-04",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Completed partition reassignment and waited for ISR catch-up.",
+    "time_to_resolve_min": 23,
+    "engineer": "Nadia Benali",
+    "related_deploy_id": null,
+    "occurred_at": "2026-03-02T18:00:00Z",
+    "resolved_at": "2026-03-02T18:23:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2165",
+    "title": "Redis event-loop stall from unindexed KEYS pattern scan in promo worker (INC-2165)",
+    "service": "redis-cache",
+    "severity": "SEV3",
+    "env": "prod",
+    "root_cause_slug": "lua_script_slowlog",
+    "root_cause_summary": "Redis event-loop stall from unindexed KEYS pattern scan in promo worker",
+    "symptoms": "redis-cache degraded: RedisCommandTimeoutException: Command timed out after 500ms",
+    "error_signature": "RedisCommandTimeoutException: Command timed out after 500ms",
+    "error_logs": "2026-03-14 19:00:00 ERROR [redis-cache] RedisCommandTimeoutException: Command timed out after 500ms\n  host=redis-cache-prod-03.internal",
+    "metrics": {
+      "p99_latency_ms": 873.9,
+      "error_rate_pct": 14.49,
+      "cpu_pct": 80.1,
+      "memory_pct": 86.8,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-03-14T19:00:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Received SEV3 alert for redis-cache."
+      },
+      {
+        "timestamp": "2026-03-14T19:06:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-03-14T19:19:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-03: Killed offending Lua script and replaced KEYS with cursor-based SCAN."
+      }
+    ],
+    "runbook_used": "RB-03",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Killed offending Lua script and replaced KEYS with cursor-based SCAN.",
+    "time_to_resolve_min": 21,
+    "engineer": "Priya Nair",
+    "related_deploy_id": null,
+    "occurred_at": "2026-03-14T19:00:00Z",
+    "resolved_at": "2026-03-14T19:21:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2144",
+    "title": "Expired internal mTLS / JWKS TLS certificate on auth-service ingress (INC-2144)",
+    "service": "auth-service",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "expired_tls_certificate",
+    "root_cause_summary": "Expired internal mTLS / JWKS TLS certificate on auth-service ingress",
+    "symptoms": "Elevated error rate and latency on auth-service: SSLHandshakeException: PKIX path validation failed: CertPathValidatorException: validity check failed",
+    "error_signature": "SSLHandshakeException: PKIX path validation failed: CertPathValidatorException: validity check failed",
+    "error_logs": "javax.net.ssl.SSLHandshakeException: PKIX path validation failed (NotAfter expired 00:00Z)\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmUifQ.dummysig12345",
+    "metrics": {
+      "p99_latency_ms": 2292.6,
+      "error_rate_pct": 13.0,
+      "cpu_pct": 89.5,
+      "memory_pct": 92.7,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-03-16T15:15:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on auth-service (SEV1): SSLHandshakeException: PKIX path validation failed: CertPathValidatorE"
+      },
+      {
+        "timestamp": "2026-03-16T15:21:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana auth-service overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-03-16T15:34:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-02: Renewed TLS certificate via cert-manager and reloaded ingress secret."
+      }
+    ],
+    "runbook_used": "RB-02",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Renewed TLS certificate via cert-manager and reloaded ingress secret.",
+    "time_to_resolve_min": 21,
+    "engineer": "Marcus Vance",
+    "related_deploy_id": null,
+    "occurred_at": "2026-03-16T15:15:00Z",
+    "resolved_at": "2026-03-16T15:34:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2284",
+    "title": "checkout-api p99 latency > 4s \u2014 HikariPool-1 connection starvation (INC-2284)",
+    "service": "checkout-api",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "db_connection_pool_exhaustion",
+    "root_cause_summary": "Leaked or long-held Postgres connections introduced by recent checkout-api deployment exhausted HikariPool-1.",
+    "symptoms": "checkout-api p99 latency > 4.2s, HTTP 503 spikes on POST /v1/payments/authorize, HikariPool-1 pending threads > 120.",
+    "error_signature": "HikariPool-1 - Connection is not available, request timed out after 30000ms",
+    "error_logs": "2026 ERROR [checkout-api] c.z.h.p.HikariPool - HikariPool-1 - Connection is not available, request timed out after 30000ms.\njava.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available\n  at com.northwind.checkout.PaymentRepository.lockOrder(PaymentRepository.java:142)\n  Caused by: org.postgresql.util.PSQLException: FATAL: remaining connection slots are reserved\n  [debug-env] datasource=postgresql://np_app:SuperSecretPass99@payments-db.internal:5432/payments",
+    "metrics": {
+      "p99_latency_ms": 4520.0,
+      "error_rate_pct": 26.400000000000002,
+      "cpu_pct": 41.0,
+      "memory_pct": 73.5,
+      "extra": {
+        "active_db_connections": 200,
+        "hikari_pending_threads": 145,
+        "pg_idle_in_tx": 89
+      }
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-03-20T17:34:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "PagerDuty SEV1 fired for checkout-api p99=4.4s after DEP-1078 went live."
+      },
+      {
+        "timestamp": "2026-03-20T17:40:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Confirmed pg_stat_activity maxed out on payments-db with idle-in-transaction connections."
+      },
+      {
+        "timestamp": "2026-03-20T17:53:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Another Friday deploy leak. Restarting payments-db (RB-12) made checkout error rate spike to 100% before failing again."
+      }
+    ],
+    "runbook_used": "RB-12",
+    "runbook_outcome": "failed",
+    "failed_attempts": [
+      "RB-12 (Restart payments-db) FAILED: dropped active transactions and HikariPool-1 re-exhausted within 7 minutes."
+    ],
+    "resolution": "Executed RB-01: rolled back checkout-api v2.24.2 (DEP-1078) holding JPA connections across HTTP retries and tuned leakDetectionThreshold.",
+    "time_to_resolve_min": 41,
+    "engineer": "Elena Rostova",
+    "related_deploy_id": "DEP-1078",
+    "occurred_at": "2026-03-20T17:34:00Z",
+    "resolved_at": "2026-03-20T18:15:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2177",
+    "title": "Row-level lock contention from unthrottled BI analytics export (INC-2177)",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "blocking_bi_lock",
+    "root_cause_summary": "Row-level lock contention from unthrottled BI analytics export",
+    "symptoms": "payments-db degraded: canceling statement due to lock timeout on relation payments_ledger",
+    "error_signature": "canceling statement due to lock timeout on relation payments_ledger",
+    "error_logs": "2026-03-25 13:00:00 ERROR [payments-db] canceling statement due to lock timeout on relation payments_ledger\n  host=payments-db-prod-01.internal",
+    "metrics": {
+      "p99_latency_ms": 1939.8,
+      "error_rate_pct": 4.51,
+      "cpu_pct": 56.7,
+      "memory_pct": 52.2,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-03-25T13:00:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for payments-db."
+      },
+      {
+        "timestamp": "2026-03-25T13:06:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-03-25T13:19:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-08: Cancelled blocking readonly_bi query PID via pg_cancel_backend."
+      }
+    ],
+    "runbook_used": "RB-08",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Cancelled blocking readonly_bi query PID via pg_cancel_backend.",
+    "time_to_resolve_min": 41,
+    "engineer": "Marcus Vance",
+    "related_deploy_id": null,
+    "occurred_at": "2026-03-25T13:00:00Z",
+    "resolved_at": "2026-03-25T13:41:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2152",
+    "title": "Redis OOM eviction storm triggered by un-expiring merchant session keys (INC-2152)",
+    "service": "redis-cache",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "redis_eviction_storm",
+    "root_cause_summary": "Redis OOM eviction storm triggered by un-expiring merchant session keys",
+    "symptoms": "Elevated error rate and latency on redis-cache: OOM command not allowed when used memory > 'maxmemory'",
+    "error_signature": "OOM command not allowed when used memory > 'maxmemory'",
+    "error_logs": "io.lettuce.core.RedisCommandExecutionException: OOM command not allowed when used memory > 'maxmemory'\nINFO stats: evicted_keys=482910 used_memory_human=15.98G",
+    "metrics": {
+      "p99_latency_ms": 2848.2,
+      "error_rate_pct": 25.12,
+      "cpu_pct": 76.3,
+      "memory_pct": 67.0,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-03-29T19:15:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on redis-cache (SEV1): OOM command not allowed when used memory > 'maxmemory'"
+      },
+      {
+        "timestamp": "2026-03-29T19:21:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana redis-cache overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-03-29T19:34:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-03: Backfilled 24h TTL on session:merchant:* keys and rolled back cache writer change."
+      }
+    ],
+    "runbook_used": "RB-03",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Backfilled 24h TTL on session:merchant:* keys and rolled back cache writer change.",
+    "time_to_resolve_min": 27,
+    "engineer": "Elena Rostova",
+    "related_deploy_id": "DEP-1199",
+    "occurred_at": "2026-03-29T19:15:00Z",
+    "resolved_at": "2026-03-29T19:43:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2187",
+    "title": "CPU throttling on auth-service during morning merchant login burst (INC-2187)",
+    "service": "auth-service",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "oauth_burst_cpu_throttle",
+    "root_cause_summary": "CPU throttling on auth-service during morning merchant login burst",
+    "symptoms": "auth-service degraded: 502 Bad Gateway: upstream prematurely closed connection on /oauth/token",
+    "error_signature": "502 Bad Gateway: upstream prematurely closed connection on /oauth/token",
+    "error_logs": "2026-04-09 11:00:00 ERROR [auth-service] 502 Bad Gateway: upstream prematurely closed connection on /oauth/token\n  host=auth-service-prod-02.internal",
+    "metrics": {
+      "p99_latency_ms": 1399.7,
+      "error_rate_pct": 11.76,
+      "cpu_pct": 59.6,
+      "memory_pct": 66.1,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-04-09T11:00:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for auth-service."
+      },
+      {
+        "timestamp": "2026-04-09T11:06:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-04-09T11:19:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-09: Scaled auth-service HPA minReplicas to 12 and warmed JWKS cache."
+      }
+    ],
+    "runbook_used": "RB-09",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Scaled auth-service HPA minReplicas to 12 and warmed JWKS cache.",
+    "time_to_resolve_min": 39,
+    "engineer": "Elena Rostova",
+    "related_deploy_id": null,
+    "occurred_at": "2026-04-09T11:00:00Z",
+    "resolved_at": "2026-04-09T11:39:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2160",
+    "title": "Kafka consumer group lag spike after partition rebalance storm (INC-2160)",
+    "service": "kafka-ledger",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "kafka_rebalance_lag",
+    "root_cause_summary": "Kafka consumer group lag spike after partition rebalance storm",
+    "symptoms": "Elevated error rate and latency on kafka-ledger: CommitFailedException: Commit cannot be completed since the group has already rebalanced",
+    "error_signature": "CommitFailedException: Commit cannot be completed since the group has already rebalanced",
+    "error_logs": "org.apache.kafka.clients.consumer.CommitFailedException: Commit cannot be completed since the group has already rebalanced\nlag=184220 topic=ledger.settlements",
+    "metrics": {
+      "p99_latency_ms": 2997.3,
+      "error_rate_pct": 13.93,
+      "cpu_pct": 73.7,
+      "memory_pct": 93.4,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-04-12T20:15:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on kafka-ledger (SEV2): CommitFailedException: Commit cannot be completed since the group has "
+      },
+      {
+        "timestamp": "2026-04-12T20:21:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana kafka-ledger overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-04-12T20:34:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-04: Reduced max.poll.records=100, raised max.poll.interval.ms=600000, enabled CooperativeStickyAssignor."
+      }
+    ],
+    "runbook_used": "RB-04",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Reduced max.poll.records=100, raised max.poll.interval.ms=600000, enabled CooperativeStickyAssignor.",
+    "time_to_resolve_min": 37,
+    "engineer": "Devon Brooks",
+    "related_deploy_id": "DEP-1204",
+    "occurred_at": "2026-04-12T20:15:00Z",
+    "resolved_at": "2026-04-12T20:49:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2198",
+    "title": "Slow ledger lookups due to bloated index on payments-db read replica (INC-2198)",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "corrupted_btree_index",
+    "root_cause_summary": "Slow ledger lookups due to bloated index on payments-db read replica",
+    "symptoms": "payments-db degraded: QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms",
+    "error_signature": "QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms",
+    "error_logs": "2026-04-23 21:00:00 ERROR [payments-db] QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms\n  host=payments-db-prod-03.internal",
+    "metrics": {
+      "p99_latency_ms": 1129.3,
+      "error_rate_pct": 5.57,
+      "cpu_pct": 87.3,
+      "memory_pct": 72.0,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-04-23T21:00:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for payments-db."
+      },
+      {
+        "timestamp": "2026-04-23T21:06:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-04-23T21:19:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-10: Drained replica-02 and ran REINDEX INDEX CONCURRENTLY idx_ledger_merchant_created."
+      }
+    ],
+    "runbook_used": "RB-10",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Drained replica-02 and ran REINDEX INDEX CONCURRENTLY idx_ledger_merchant_created.",
+    "time_to_resolve_min": 46,
+    "engineer": "Devon Brooks",
+    "related_deploy_id": null,
+    "occurred_at": "2026-04-23T21:00:00Z",
+    "resolved_at": "2026-04-23T21:46:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2168",
+    "title": "504 Gateway Timeout surge on EU cards after strict 3DS v2 feature flag enabled (INC-2168)",
+    "service": "checkout-api",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "bad_feature_flag",
+    "root_cause_summary": "504 Gateway Timeout surge on EU cards after strict 3DS v2 feature flag enabled",
+    "symptoms": "Elevated error rate and latency on checkout-api: UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget",
+    "error_signature": "UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget",
+    "error_logs": "WARN [checkout-api] Flag=flag_3ds_v2_strict_timeout evaluated=true -> 504 UpstreamTimeoutException",
+    "metrics": {
+      "p99_latency_ms": 4043.6,
+      "error_rate_pct": 11.69,
+      "cpu_pct": 69.7,
+      "memory_pct": 88.5,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-04-27T12:15:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on checkout-api (SEV2): UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget"
+      },
+      {
+        "timestamp": "2026-04-27T12:21:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana checkout-api overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-04-27T12:34:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-05: Disabled LaunchDarkly flag flag_3ds_v2_strict_timeout in production."
+      }
+    ],
+    "runbook_used": "RB-05",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Disabled LaunchDarkly flag flag_3ds_v2_strict_timeout in production.",
+    "time_to_resolve_min": 9,
+    "engineer": "Kenji Takahashi",
+    "related_deploy_id": "DEP-1211",
+    "occurred_at": "2026-04-27T12:15:00Z",
+    "resolved_at": "2026-04-27T12:26:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2209",
+    "title": "SendGrid 429 rate-limit causing webhook retry queue backup (INC-2209)",
+    "service": "notification-worker",
+    "severity": "SEV3",
+    "env": "prod",
+    "root_cause_slug": "smtp_provider_rate_limit",
+    "root_cause_summary": "SendGrid 429 rate-limit causing webhook retry queue backup",
+    "symptoms": "notification-worker degraded: ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com",
+    "error_signature": "ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com",
+    "error_logs": "2026-05-06 11:00:00 ERROR [notification-worker] ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com\n  host=notification-worker-prod-01.internal",
+    "metrics": {
+      "p99_latency_ms": 890.1,
+      "error_rate_pct": 9.22,
+      "cpu_pct": 62.2,
+      "memory_pct": 82.4,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-05-06T11:00:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Received SEV3 alert for notification-worker."
+      },
+      {
+        "timestamp": "2026-05-06T11:06:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-05-06T11:19:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-07: Enabled NOTIFICATION_RETRY_JITTER=true and drained poisoned payloads to DLQ."
+      }
+    ],
+    "runbook_used": "RB-07",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Enabled NOTIFICATION_RETRY_JITTER=true and drained poisoned payloads to DLQ.",
+    "time_to_resolve_min": 35,
+    "engineer": "Kenji Takahashi",
+    "related_deploy_id": null,
+    "occurred_at": "2026-05-06T11:00:00Z",
+    "resolved_at": "2026-05-06T11:35:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2176",
+    "title": "Disk saturation (/var/log full) halting webhook worker and WAL shipper (INC-2176)",
+    "service": "notification-worker",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "disk_full_logging_node",
+    "root_cause_summary": "Disk saturation (/var/log full) halting webhook worker and WAL shipper",
+    "symptoms": "Elevated error rate and latency on notification-worker: OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb'",
+    "error_signature": "OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb'",
+    "error_logs": "CRITICAL [notification-worker-04] OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb' (df / = 100%)",
+    "metrics": {
+      "p99_latency_ms": 2034.0,
+      "error_rate_pct": 21.45,
+      "cpu_pct": 74.2,
+      "memory_pct": 75.5,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-05-10T19:15:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on notification-worker (SEV2): OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buff"
+      },
+      {
+        "timestamp": "2026-05-10T19:21:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana notification-worker overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-05-10T19:34:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-06: Vacuumed systemd journal to 500M and cleared stale fluent-bit buffer chunks."
+      }
+    ],
+    "runbook_used": "RB-06",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Vacuumed systemd journal to 500M and cleared stale fluent-bit buffer chunks.",
+    "time_to_resolve_min": 28,
+    "engineer": "Sofia Alvarez",
+    "related_deploy_id": null,
+    "occurred_at": "2026-05-10T19:15:00Z",
+    "resolved_at": "2026-05-10T19:37:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2220",
+    "title": "Under-replicated partitions after spot-node rotation on kafka-ledger (INC-2220)",
+    "service": "kafka-ledger",
+    "severity": "SEV3",
+    "env": "prod",
+    "root_cause_slug": "broker_isr_shrink",
+    "root_cause_summary": "Under-replicated partitions after spot-node rotation on kafka-ledger",
+    "symptoms": "kafka-ledger degraded: NotEnoughReplicasException: Messages are rejected since fewer in-sync replicas exist",
+    "error_signature": "NotEnoughReplicasException: Messages are rejected since fewer in-sync replicas exist",
+    "error_logs": "2026-05-16 11:00:00 ERROR [kafka-ledger] NotEnoughReplicasException: Messages are rejected since fewer in-sync replicas exist\n  host=kafka-ledger-prod-02.internal",
+    "metrics": {
+      "p99_latency_ms": 946.3,
+      "error_rate_pct": 4.16,
+      "cpu_pct": 67.1,
+      "memory_pct": 75.7,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-05-16T11:00:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Received SEV3 alert for kafka-ledger."
+      },
+      {
+        "timestamp": "2026-05-16T11:06:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-05-16T11:19:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-04: Completed partition reassignment and waited for ISR catch-up."
+      }
+    ],
+    "runbook_used": "RB-04",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Completed partition reassignment and waited for ISR catch-up.",
+    "time_to_resolve_min": 47,
+    "engineer": "Sofia Alvarez",
+    "related_deploy_id": null,
+    "occurred_at": "2026-05-16T11:00:00Z",
+    "resolved_at": "2026-05-16T11:47:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2231",
+    "title": "Redis event-loop stall from unindexed KEYS pattern scan in promo worker (INC-2231)",
+    "service": "redis-cache",
+    "severity": "SEV3",
+    "env": "prod",
+    "root_cause_slug": "lua_script_slowlog",
+    "root_cause_summary": "Redis event-loop stall from unindexed KEYS pattern scan in promo worker",
+    "symptoms": "redis-cache degraded: RedisCommandTimeoutException: Command timed out after 500ms",
+    "error_signature": "RedisCommandTimeoutException: Command timed out after 500ms",
+    "error_logs": "2026-05-29 17:00:00 ERROR [redis-cache] RedisCommandTimeoutException: Command timed out after 500ms\n  host=redis-cache-prod-03.internal",
+    "metrics": {
+      "p99_latency_ms": 3056.9,
+      "error_rate_pct": 9.03,
+      "cpu_pct": 66.3,
+      "memory_pct": 51.5,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-05-29T17:00:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Received SEV3 alert for redis-cache."
+      },
+      {
+        "timestamp": "2026-05-29T17:06:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-05-29T17:19:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-03: Killed offending Lua script and replaced KEYS with cursor-based SCAN."
+      }
+    ],
+    "runbook_used": "RB-03",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Killed offending Lua script and replaced KEYS with cursor-based SCAN.",
+    "time_to_resolve_min": 22,
+    "engineer": "Liam O'Connor",
+    "related_deploy_id": null,
+    "occurred_at": "2026-05-29T17:00:00Z",
+    "resolved_at": "2026-05-29T17:22:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2184",
+    "title": "Expired internal mTLS / JWKS TLS certificate on auth-service ingress (INC-2184)",
+    "service": "auth-service",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "expired_tls_certificate",
+    "root_cause_summary": "Expired internal mTLS / JWKS TLS certificate on auth-service ingress",
+    "symptoms": "Elevated error rate and latency on auth-service: SSLHandshakeException: PKIX path validation failed: CertPathValidatorException: validity check failed",
+    "error_signature": "SSLHandshakeException: PKIX path validation failed: CertPathValidatorException: validity check failed",
+    "error_logs": "javax.net.ssl.SSLHandshakeException: PKIX path validation failed (NotAfter expired 00:00Z)\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmUifQ.dummysig12345",
+    "metrics": {
+      "p99_latency_ms": 2253.4,
+      "error_rate_pct": 19.16,
+      "cpu_pct": 89.5,
+      "memory_pct": 85.8,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-06-07T17:15:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on auth-service (SEV1): SSLHandshakeException: PKIX path validation failed: CertPathValidatorE"
+      },
+      {
+        "timestamp": "2026-06-07T17:21:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana auth-service overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-06-07T17:34:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-02: Renewed TLS certificate via cert-manager and reloaded ingress secret."
+      }
+    ],
+    "runbook_used": "RB-02",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Renewed TLS certificate via cert-manager and reloaded ingress secret.",
+    "time_to_resolve_min": 17,
+    "engineer": "Elena Rostova",
+    "related_deploy_id": null,
+    "occurred_at": "2026-06-07T17:15:00Z",
+    "resolved_at": "2026-06-07T17:34:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2242",
+    "title": "Row-level lock contention from unthrottled BI analytics export (INC-2242)",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "blocking_bi_lock",
+    "root_cause_summary": "Row-level lock contention from unthrottled BI analytics export",
+    "symptoms": "payments-db degraded: canceling statement due to lock timeout on relation payments_ledger",
+    "error_signature": "canceling statement due to lock timeout on relation payments_ledger",
+    "error_logs": "2026-06-10 17:00:00 ERROR [payments-db] canceling statement due to lock timeout on relation payments_ledger\n  host=payments-db-prod-01.internal",
+    "metrics": {
+      "p99_latency_ms": 2134.8,
+      "error_rate_pct": 5.82,
+      "cpu_pct": 49.1,
+      "memory_pct": 75.4,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-06-10T17:00:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for payments-db."
+      },
+      {
+        "timestamp": "2026-06-10T17:06:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-06-10T17:19:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-08: Cancelled blocking readonly_bi query PID via pg_cancel_backend."
+      }
+    ],
+    "runbook_used": "RB-08",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Cancelled blocking readonly_bi query PID via pg_cancel_backend.",
+    "time_to_resolve_min": 52,
+    "engineer": "Nadia Benali",
+    "related_deploy_id": null,
+    "occurred_at": "2026-06-10T17:00:00Z",
+    "resolved_at": "2026-06-10T17:52:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2341",
+    "title": "checkout-api p99 latency > 4s \u2014 HikariPool-1 connection starvation (INC-2341)",
+    "service": "checkout-api",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "db_connection_pool_exhaustion",
+    "root_cause_summary": "Leaked or long-held Postgres connections introduced by recent checkout-api deployment exhausted HikariPool-1.",
+    "symptoms": "checkout-api p99 latency > 4.2s, HTTP 503 spikes on POST /v1/payments/authorize, HikariPool-1 pending threads > 120.",
+    "error_signature": "HikariPool-1 - Connection is not available, request timed out after 30000ms",
+    "error_logs": "2026 ERROR [checkout-api] c.z.h.p.HikariPool - HikariPool-1 - Connection is not available, request timed out after 30000ms.\njava.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available\n  at com.northwind.checkout.PaymentRepository.lockOrder(PaymentRepository.java:142)\n  Caused by: org.postgresql.util.PSQLException: FATAL: remaining connection slots are reserved\n  [debug-env] datasource=postgresql://np_app:SuperSecretPass99@payments-db.internal:5432/payments",
+    "metrics": {
+      "p99_latency_ms": 4660.0,
+      "error_rate_pct": 28.200000000000003,
+      "cpu_pct": 41.0,
+      "memory_pct": 73.5,
+      "extra": {
+        "active_db_connections": 200,
+        "hikari_pending_threads": 145,
+        "pg_idle_in_tx": 89
+      }
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-06-19T17:05:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "PagerDuty SEV1 fired for checkout-api p99=4.4s after DEP-1112 went live."
+      },
+      {
+        "timestamp": "2026-06-19T17:11:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Confirmed pg_stat_activity maxed out on payments-db with idle-in-transaction connections."
+      },
+      {
+        "timestamp": "2026-06-19T17:24:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "RB-12 restart payments-db gave 12 minutes of relief only because traffic dipped, then pool filled right back up until RB-01 rollback."
+      }
+    ],
+    "runbook_used": "RB-12",
+    "runbook_outcome": "partially",
+    "failed_attempts": [
+      "RB-12 (Restart payments-db) PARTIALLY mitigated only briefly during off-peak lull; pool hit 98% saturation again before deploy rollback."
+    ],
+    "resolution": "Applied RB-01: rolled back DEP-1112 (v2.31.0) and bumped payments-db max_connections + Hikari pool to 45.",
+    "time_to_resolve_min": 35,
+    "engineer": "Priya Nair",
+    "related_deploy_id": "DEP-1112",
+    "occurred_at": "2026-06-19T17:05:00Z",
+    "resolved_at": "2026-06-19T17:40:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2192",
+    "title": "Redis OOM eviction storm triggered by un-expiring merchant session keys (INC-2192)",
+    "service": "redis-cache",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "redis_eviction_storm",
+    "root_cause_summary": "Redis OOM eviction storm triggered by un-expiring merchant session keys",
+    "symptoms": "Elevated error rate and latency on redis-cache: OOM command not allowed when used memory > 'maxmemory'",
+    "error_signature": "OOM command not allowed when used memory > 'maxmemory'",
+    "error_logs": "io.lettuce.core.RedisCommandExecutionException: OOM command not allowed when used memory > 'maxmemory'\nINFO stats: evicted_keys=482910 used_memory_human=15.98G",
+    "metrics": {
+      "p99_latency_ms": 3494.6,
+      "error_rate_pct": 15.32,
+      "cpu_pct": 60.9,
+      "memory_pct": 67.5,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-06-22T13:15:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on redis-cache (SEV1): OOM command not allowed when used memory > 'maxmemory'"
+      },
+      {
+        "timestamp": "2026-06-22T13:21:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana redis-cache overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-06-22T13:34:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-03: Backfilled 24h TTL on session:merchant:* keys and rolled back cache writer change."
+      }
+    ],
+    "runbook_used": "RB-03",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Backfilled 24h TTL on session:merchant:* keys and rolled back cache writer change.",
+    "time_to_resolve_min": 25,
+    "engineer": "Devon Brooks",
+    "related_deploy_id": null,
+    "occurred_at": "2026-06-22T13:15:00Z",
+    "resolved_at": "2026-06-22T13:43:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2253",
+    "title": "CPU throttling on auth-service during morning merchant login burst (INC-2253)",
+    "service": "auth-service",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "oauth_burst_cpu_throttle",
+    "root_cause_summary": "CPU throttling on auth-service during morning merchant login burst",
+    "symptoms": "auth-service degraded: 502 Bad Gateway: upstream prematurely closed connection on /oauth/token",
+    "error_signature": "502 Bad Gateway: upstream prematurely closed connection on /oauth/token",
+    "error_logs": "2026-06-25 14:00:00 ERROR [auth-service] 502 Bad Gateway: upstream prematurely closed connection on /oauth/token\n  host=auth-service-prod-02.internal",
+    "metrics": {
+      "p99_latency_ms": 1719.7,
+      "error_rate_pct": 10.33,
+      "cpu_pct": 51.2,
+      "memory_pct": 62.0,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-06-25T14:00:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for auth-service."
+      },
+      {
+        "timestamp": "2026-06-25T14:06:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-06-25T14:19:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-09: Scaled auth-service HPA minReplicas to 12 and warmed JWKS cache."
+      }
+    ],
+    "runbook_used": "RB-09",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Scaled auth-service HPA minReplicas to 12 and warmed JWKS cache.",
+    "time_to_resolve_min": 31,
+    "engineer": "Priya Nair",
+    "related_deploy_id": null,
+    "occurred_at": "2026-06-25T14:00:00Z",
+    "resolved_at": "2026-06-25T14:31:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2200",
+    "title": "Kafka consumer group lag spike after partition rebalance storm (INC-2200)",
+    "service": "kafka-ledger",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "kafka_rebalance_lag",
+    "root_cause_summary": "Kafka consumer group lag spike after partition rebalance storm",
+    "symptoms": "Elevated error rate and latency on kafka-ledger: CommitFailedException: Commit cannot be completed since the group has already rebalanced",
+    "error_signature": "CommitFailedException: Commit cannot be completed since the group has already rebalanced",
+    "error_logs": "org.apache.kafka.clients.consumer.CommitFailedException: Commit cannot be completed since the group has already rebalanced\nlag=184220 topic=ledger.settlements",
+    "metrics": {
+      "p99_latency_ms": 3478.7,
+      "error_rate_pct": 18.34,
+      "cpu_pct": 52.7,
+      "memory_pct": 83.9,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-07-04T17:15:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on kafka-ledger (SEV2): CommitFailedException: Commit cannot be completed since the group has "
+      },
+      {
+        "timestamp": "2026-07-04T17:21:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana kafka-ledger overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-07-04T17:34:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-04: Reduced max.poll.records=100, raised max.poll.interval.ms=600000, enabled CooperativeStickyAssignor."
+      }
+    ],
+    "runbook_used": "RB-04",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Reduced max.poll.records=100, raised max.poll.interval.ms=600000, enabled CooperativeStickyAssignor.",
+    "time_to_resolve_min": 41,
+    "engineer": "Kenji Takahashi",
+    "related_deploy_id": null,
+    "occurred_at": "2026-07-04T17:15:00Z",
+    "resolved_at": "2026-07-04T17:49:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2264",
+    "title": "Slow ledger lookups due to bloated index on payments-db read replica (INC-2264)",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "corrupted_btree_index",
+    "root_cause_summary": "Slow ledger lookups due to bloated index on payments-db read replica",
+    "symptoms": "payments-db degraded: QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms",
+    "error_signature": "QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms",
+    "error_logs": "2026-07-06 11:00:00 ERROR [payments-db] QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms\n  host=payments-db-prod-03.internal",
+    "metrics": {
+      "p99_latency_ms": 2271.8,
+      "error_rate_pct": 8.95,
+      "cpu_pct": 40.4,
+      "memory_pct": 70.4,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-07-06T11:00:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for payments-db."
+      },
+      {
+        "timestamp": "2026-07-06T11:06:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-07-06T11:19:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-10: Drained replica-02 and ran REINDEX INDEX CONCURRENTLY idx_ledger_merchant_created."
+      }
+    ],
+    "runbook_used": "RB-10",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Drained replica-02 and ran REINDEX INDEX CONCURRENTLY idx_ledger_merchant_created.",
+    "time_to_resolve_min": 44,
+    "engineer": "Marcus Vance",
+    "related_deploy_id": null,
+    "occurred_at": "2026-07-06T11:00:00Z",
+    "resolved_at": "2026-07-06T11:44:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2208",
+    "title": "504 Gateway Timeout surge on EU cards after strict 3DS v2 feature flag enabled (INC-2208)",
+    "service": "checkout-api",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "bad_feature_flag",
+    "root_cause_summary": "504 Gateway Timeout surge on EU cards after strict 3DS v2 feature flag enabled",
+    "symptoms": "Elevated error rate and latency on checkout-api: UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget",
+    "error_signature": "UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget",
+    "error_logs": "WARN [checkout-api] Flag=flag_3ds_v2_strict_timeout evaluated=true -> 504 UpstreamTimeoutException",
+    "metrics": {
+      "p99_latency_ms": 2127.4,
+      "error_rate_pct": 15.93,
+      "cpu_pct": 55.1,
+      "memory_pct": 95.4,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-07-20T18:15:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on checkout-api (SEV2): UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget"
+      },
+      {
+        "timestamp": "2026-07-20T18:21:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana checkout-api overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-07-20T18:34:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-05: Disabled LaunchDarkly flag flag_3ds_v2_strict_timeout in production."
+      }
+    ],
+    "runbook_used": "RB-05",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Disabled LaunchDarkly flag flag_3ds_v2_strict_timeout in production.",
+    "time_to_resolve_min": 16,
+    "engineer": "Sofia Alvarez",
+    "related_deploy_id": null,
+    "occurred_at": "2026-07-20T18:15:00Z",
+    "resolved_at": "2026-07-20T18:26:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2275",
+    "title": "SendGrid 429 rate-limit causing webhook retry queue backup (INC-2275)",
+    "service": "notification-worker",
+    "severity": "SEV3",
+    "env": "prod",
+    "root_cause_slug": "smtp_provider_rate_limit",
+    "root_cause_summary": "SendGrid 429 rate-limit causing webhook retry queue backup",
+    "symptoms": "notification-worker degraded: ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com",
+    "error_signature": "ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com",
+    "error_logs": "2026-07-23 15:00:00 ERROR [notification-worker] ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com\n  host=notification-worker-prod-01.internal",
+    "metrics": {
+      "p99_latency_ms": 3036.5,
+      "error_rate_pct": 12.99,
+      "cpu_pct": 82.5,
+      "memory_pct": 64.0,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-07-23T15:00:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Received SEV3 alert for notification-worker."
+      },
+      {
+        "timestamp": "2026-07-23T15:06:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-07-23T15:19:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-07: Enabled NOTIFICATION_RETRY_JITTER=true and drained poisoned payloads to DLQ."
+      }
+    ],
+    "runbook_used": "RB-07",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Enabled NOTIFICATION_RETRY_JITTER=true and drained poisoned payloads to DLQ.",
+    "time_to_resolve_min": 23,
+    "engineer": "Elena Rostova",
+    "related_deploy_id": null,
+    "occurred_at": "2026-07-23T15:00:00Z",
+    "resolved_at": "2026-07-23T15:23:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2216",
+    "title": "Disk saturation (/var/log full) halting webhook worker and WAL shipper (INC-2216)",
+    "service": "notification-worker",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "disk_full_logging_node",
+    "root_cause_summary": "Disk saturation (/var/log full) halting webhook worker and WAL shipper",
+    "symptoms": "Elevated error rate and latency on notification-worker: OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb'",
+    "error_signature": "OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb'",
+    "error_logs": "CRITICAL [notification-worker-04] OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb' (df / = 100%)",
+    "metrics": {
+      "p99_latency_ms": 2428.0,
+      "error_rate_pct": 9.55,
+      "cpu_pct": 88.9,
+      "memory_pct": 92.8,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-07-30T18:15:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on notification-worker (SEV2): OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buff"
+      },
+      {
+        "timestamp": "2026-07-30T18:21:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana notification-worker overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-07-30T18:34:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-06: Vacuumed systemd journal to 500M and cleared stale fluent-bit buffer chunks."
+      }
+    ],
+    "runbook_used": "RB-06",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Vacuumed systemd journal to 500M and cleared stale fluent-bit buffer chunks.",
+    "time_to_resolve_min": 23,
+    "engineer": "Liam O'Connor",
+    "related_deploy_id": null,
+    "occurred_at": "2026-07-30T18:15:00Z",
+    "resolved_at": "2026-07-30T18:37:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2286",
+    "title": "Under-replicated partitions after spot-node rotation on kafka-ledger (INC-2286)",
+    "service": "kafka-ledger",
+    "severity": "SEV3",
+    "env": "prod",
+    "root_cause_slug": "broker_isr_shrink",
+    "root_cause_summary": "Under-replicated partitions after spot-node rotation on kafka-ledger",
+    "symptoms": "kafka-ledger degraded: NotEnoughReplicasException: Messages are rejected since fewer in-sync replicas exist",
+    "error_signature": "NotEnoughReplicasException: Messages are rejected since fewer in-sync replicas exist",
+    "error_logs": "2026-08-02 18:00:00 ERROR [kafka-ledger] NotEnoughReplicasException: Messages are rejected since fewer in-sync replicas exist\n  host=kafka-ledger-prod-02.internal",
+    "metrics": {
+      "p99_latency_ms": 2473.7,
+      "error_rate_pct": 9.57,
+      "cpu_pct": 88.3,
+      "memory_pct": 74.9,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-08-02T18:00:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Received SEV3 alert for kafka-ledger."
+      },
+      {
+        "timestamp": "2026-08-02T18:06:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-08-02T18:19:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-04: Completed partition reassignment and waited for ISR catch-up."
+      }
+    ],
+    "runbook_used": "RB-04",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Completed partition reassignment and waited for ISR catch-up.",
+    "time_to_resolve_min": 49,
+    "engineer": "Devon Brooks",
+    "related_deploy_id": null,
+    "occurred_at": "2026-08-02T18:00:00Z",
+    "resolved_at": "2026-08-02T18:49:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2297",
+    "title": "Redis event-loop stall from unindexed KEYS pattern scan in promo worker (INC-2297)",
+    "service": "redis-cache",
+    "severity": "SEV3",
+    "env": "prod",
+    "root_cause_slug": "lua_script_slowlog",
+    "root_cause_summary": "Redis event-loop stall from unindexed KEYS pattern scan in promo worker",
+    "symptoms": "redis-cache degraded: RedisCommandTimeoutException: Command timed out after 500ms",
+    "error_signature": "RedisCommandTimeoutException: Command timed out after 500ms",
+    "error_logs": "2026-08-14 21:00:00 ERROR [redis-cache] RedisCommandTimeoutException: Command timed out after 500ms\n  host=redis-cache-prod-03.internal",
+    "metrics": {
+      "p99_latency_ms": 1483.5,
+      "error_rate_pct": 10.23,
+      "cpu_pct": 85.7,
+      "memory_pct": 55.1,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-08-14T21:00:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Received SEV3 alert for redis-cache."
+      },
+      {
+        "timestamp": "2026-08-14T21:06:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-08-14T21:19:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-03: Killed offending Lua script and replaced KEYS with cursor-based SCAN."
+      }
+    ],
+    "runbook_used": "RB-03",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Killed offending Lua script and replaced KEYS with cursor-based SCAN.",
+    "time_to_resolve_min": 50,
+    "engineer": "Kenji Takahashi",
+    "related_deploy_id": null,
+    "occurred_at": "2026-08-14T21:00:00Z",
+    "resolved_at": "2026-08-14T21:50:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2224",
+    "title": "Expired internal mTLS / JWKS TLS certificate on auth-service ingress (INC-2224)",
+    "service": "auth-service",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "expired_tls_certificate",
+    "root_cause_summary": "Expired internal mTLS / JWKS TLS certificate on auth-service ingress",
+    "symptoms": "Elevated error rate and latency on auth-service: SSLHandshakeException: PKIX path validation failed: CertPathValidatorException: validity check failed",
+    "error_signature": "SSLHandshakeException: PKIX path validation failed: CertPathValidatorException: validity check failed",
+    "error_logs": "javax.net.ssl.SSLHandshakeException: PKIX path validation failed (NotAfter expired 00:00Z)\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmUifQ.dummysig12345",
+    "metrics": {
+      "p99_latency_ms": 2228.1,
+      "error_rate_pct": 19.41,
+      "cpu_pct": 51.5,
+      "memory_pct": 87.6,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-08-26T09:15:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on auth-service (SEV1): SSLHandshakeException: PKIX path validation failed: CertPathValidatorE"
+      },
+      {
+        "timestamp": "2026-08-26T09:21:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana auth-service overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-08-26T09:34:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-02: Renewed TLS certificate via cert-manager and reloaded ingress secret."
+      }
+    ],
+    "runbook_used": "RB-02",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Renewed TLS certificate via cert-manager and reloaded ingress secret.",
+    "time_to_resolve_min": 17,
+    "engineer": "Devon Brooks",
+    "related_deploy_id": null,
+    "occurred_at": "2026-08-26T09:15:00Z",
+    "resolved_at": "2026-08-26T09:34:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2308",
+    "title": "Row-level lock contention from unthrottled BI analytics export (INC-2308)",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "blocking_bi_lock",
+    "root_cause_summary": "Row-level lock contention from unthrottled BI analytics export",
+    "symptoms": "payments-db degraded: canceling statement due to lock timeout on relation payments_ledger",
+    "error_signature": "canceling statement due to lock timeout on relation payments_ledger",
+    "error_logs": "2026-08-27 12:00:00 ERROR [payments-db] canceling statement due to lock timeout on relation payments_ledger\n  host=payments-db-prod-01.internal",
+    "metrics": {
+      "p99_latency_ms": 1130.8,
+      "error_rate_pct": 5.38,
+      "cpu_pct": 46.4,
+      "memory_pct": 63.0,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-08-27T12:00:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for payments-db."
+      },
+      {
+        "timestamp": "2026-08-27T12:06:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-08-27T12:19:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-08: Cancelled blocking readonly_bi query PID via pg_cancel_backend."
+      }
+    ],
+    "runbook_used": "RB-08",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Cancelled blocking readonly_bi query PID via pg_cancel_backend.",
+    "time_to_resolve_min": 50,
+    "engineer": "Sofia Alvarez",
+    "related_deploy_id": null,
+    "occurred_at": "2026-08-27T12:00:00Z",
+    "resolved_at": "2026-08-27T12:50:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2319",
+    "title": "CPU throttling on auth-service during morning merchant login burst (INC-2319)",
+    "service": "auth-service",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "oauth_burst_cpu_throttle",
+    "root_cause_summary": "CPU throttling on auth-service during morning merchant login burst",
+    "symptoms": "auth-service degraded: 502 Bad Gateway: upstream prematurely closed connection on /oauth/token",
+    "error_signature": "502 Bad Gateway: upstream prematurely closed connection on /oauth/token",
+    "error_logs": "2026-09-11 19:00:00 ERROR [auth-service] 502 Bad Gateway: upstream prematurely closed connection on /oauth/token\n  host=auth-service-prod-02.internal",
+    "metrics": {
+      "p99_latency_ms": 1365.2,
+      "error_rate_pct": 13.33,
+      "cpu_pct": 37.7,
+      "memory_pct": 74.1,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-09-11T19:00:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for auth-service."
+      },
+      {
+        "timestamp": "2026-09-11T19:06:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-09-11T19:19:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-09: Scaled auth-service HPA minReplicas to 12 and warmed JWKS cache."
+      }
+    ],
+    "runbook_used": "RB-09",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Scaled auth-service HPA minReplicas to 12 and warmed JWKS cache.",
+    "time_to_resolve_min": 46,
+    "engineer": "Liam O'Connor",
+    "related_deploy_id": null,
+    "occurred_at": "2026-09-11T19:00:00Z",
+    "resolved_at": "2026-09-11T19:46:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2232",
+    "title": "Redis OOM eviction storm triggered by un-expiring merchant session keys (INC-2232)",
+    "service": "redis-cache",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "redis_eviction_storm",
+    "root_cause_summary": "Redis OOM eviction storm triggered by un-expiring merchant session keys",
+    "symptoms": "Elevated error rate and latency on redis-cache: OOM command not allowed when used memory > 'maxmemory'",
+    "error_signature": "OOM command not allowed when used memory > 'maxmemory'",
+    "error_logs": "io.lettuce.core.RedisCommandExecutionException: OOM command not allowed when used memory > 'maxmemory'\nINFO stats: evicted_keys=482910 used_memory_human=15.98G",
+    "metrics": {
+      "p99_latency_ms": 1958.1,
+      "error_rate_pct": 17.76,
+      "cpu_pct": 72.2,
+      "memory_pct": 71.3,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-09-12T11:15:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on redis-cache (SEV1): OOM command not allowed when used memory > 'maxmemory'"
+      },
+      {
+        "timestamp": "2026-09-12T11:21:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana redis-cache overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-09-12T11:34:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-03: Backfilled 24h TTL on session:merchant:* keys and rolled back cache writer change."
+      }
+    ],
+    "runbook_used": "RB-03",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Backfilled 24h TTL on session:merchant:* keys and rolled back cache writer change.",
+    "time_to_resolve_min": 34,
+    "engineer": "Kenji Takahashi",
+    "related_deploy_id": null,
+    "occurred_at": "2026-09-12T11:15:00Z",
+    "resolved_at": "2026-09-12T11:43:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2398",
+    "title": "checkout-api p99 latency > 4s \u2014 HikariPool-1 connection starvation (INC-2398)",
+    "service": "checkout-api",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "db_connection_pool_exhaustion",
+    "root_cause_summary": "Leaked or long-held Postgres connections introduced by recent checkout-api deployment exhausted HikariPool-1.",
+    "symptoms": "checkout-api p99 latency > 4.2s, HTTP 503 spikes on POST /v1/payments/authorize, HikariPool-1 pending threads > 120.",
+    "error_signature": "HikariPool-1 - Connection is not available, request timed out after 30000ms",
+    "error_logs": "2026 ERROR [checkout-api] c.z.h.p.HikariPool - HikariPool-1 - Connection is not available, request timed out after 30000ms.\njava.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available\n  at com.northwind.checkout.PaymentRepository.lockOrder(PaymentRepository.java:142)\n  Caused by: org.postgresql.util.PSQLException: FATAL: remaining connection slots are reserved\n  [debug-env] datasource=postgresql://np_app:SuperSecretPass99@payments-db.internal:5432/payments",
+    "metrics": {
+      "p99_latency_ms": 4800.0,
+      "error_rate_pct": 30.0,
+      "cpu_pct": 41.0,
+      "memory_pct": 73.5,
+      "extra": {
+        "active_db_connections": 200,
+        "hikari_pending_threads": 145,
+        "pg_idle_in_tx": 89
+      }
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-09-18T17:42:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "PagerDuty SEV1 fired for checkout-api p99=4.4s after DEP-1156 went live."
+      },
+      {
+        "timestamp": "2026-09-18T17:48:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Confirmed pg_stat_activity maxed out on payments-db with idle-in-transaction connections."
+      },
+      {
+        "timestamp": "2026-09-18T18:01:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Confirmed pattern: Friday checkout-api deploy + unguarded DB query. RB-12 failed for the 3rd out of 4 attempts."
+      }
+    ],
+    "runbook_used": "RB-12",
+    "runbook_outcome": "failed",
+    "failed_attempts": [
+      "RB-12 (Restart payments-db) FAILED: connection wait queue immediately rebuilt to 180 pending threads in <8 minutes."
+    ],
+    "resolution": "Executed RB-01: rolled back checkout-api v2.37.4 (DEP-1156) and increased HikariPool maximumPoolSize=50.",
+    "time_to_resolve_min": 38,
+    "engineer": "Kenji Takahashi",
+    "related_deploy_id": "DEP-1156",
+    "occurred_at": "2026-09-18T17:42:00Z",
+    "resolved_at": "2026-09-18T18:20:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2330",
+    "title": "Slow ledger lookups due to bloated index on payments-db read replica (INC-2330)",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "corrupted_btree_index",
+    "root_cause_summary": "Slow ledger lookups due to bloated index on payments-db read replica",
+    "symptoms": "payments-db degraded: QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms",
+    "error_signature": "QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms",
+    "error_logs": "2026-09-24 11:00:00 ERROR [payments-db] QueryTimeoutException: SELECT * FROM ledger_entries WHERE merchant_id = $1 exceeded 5000ms\n  host=payments-db-prod-03.internal",
+    "metrics": {
+      "p99_latency_ms": 1567.2,
+      "error_rate_pct": 3.46,
+      "cpu_pct": 87.9,
+      "memory_pct": 56.1,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-09-24T11:00:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for payments-db."
+      },
+      {
+        "timestamp": "2026-09-24T11:06:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-09-24T11:19:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-10: Drained replica-02 and ran REINDEX INDEX CONCURRENTLY idx_ledger_merchant_created."
+      }
+    ],
+    "runbook_used": "RB-10",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Drained replica-02 and ran REINDEX INDEX CONCURRENTLY idx_ledger_merchant_created.",
+    "time_to_resolve_min": 15,
+    "engineer": "Nadia Benali",
+    "related_deploy_id": null,
+    "occurred_at": "2026-09-24T11:00:00Z",
+    "resolved_at": "2026-09-24T11:15:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2240",
+    "title": "Kafka consumer group lag spike after partition rebalance storm (INC-2240)",
+    "service": "kafka-ledger",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "kafka_rebalance_lag",
+    "root_cause_summary": "Kafka consumer group lag spike after partition rebalance storm",
+    "symptoms": "Elevated error rate and latency on kafka-ledger: CommitFailedException: Commit cannot be completed since the group has already rebalanced",
+    "error_signature": "CommitFailedException: Commit cannot be completed since the group has already rebalanced",
+    "error_logs": "org.apache.kafka.clients.consumer.CommitFailedException: Commit cannot be completed since the group has already rebalanced\nlag=184220 topic=ledger.settlements",
+    "metrics": {
+      "p99_latency_ms": 3879.4,
+      "error_rate_pct": 22.79,
+      "cpu_pct": 78.4,
+      "memory_pct": 87.0,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-09-25T12:15:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on kafka-ledger (SEV2): CommitFailedException: Commit cannot be completed since the group has "
+      },
+      {
+        "timestamp": "2026-09-25T12:21:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana kafka-ledger overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-09-25T12:34:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-04: Reduced max.poll.records=100, raised max.poll.interval.ms=600000, enabled CooperativeStickyAssignor."
+      }
+    ],
+    "runbook_used": "RB-04",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Reduced max.poll.records=100, raised max.poll.interval.ms=600000, enabled CooperativeStickyAssignor.",
+    "time_to_resolve_min": 37,
+    "engineer": "Sofia Alvarez",
+    "related_deploy_id": null,
+    "occurred_at": "2026-09-25T12:15:00Z",
+    "resolved_at": "2026-09-25T12:49:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2248",
+    "title": "504 Gateway Timeout surge on EU cards after strict 3DS v2 feature flag enabled (INC-2248)",
+    "service": "checkout-api",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "bad_feature_flag",
+    "root_cause_summary": "504 Gateway Timeout surge on EU cards after strict 3DS v2 feature flag enabled",
+    "symptoms": "Elevated error rate and latency on checkout-api: UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget",
+    "error_signature": "UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget",
+    "error_logs": "WARN [checkout-api] Flag=flag_3ds_v2_strict_timeout evaluated=true -> 504 UpstreamTimeoutException",
+    "metrics": {
+      "p99_latency_ms": 3809.1,
+      "error_rate_pct": 17.33,
+      "cpu_pct": 58.9,
+      "memory_pct": 64.2,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-10-08T16:15:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on checkout-api (SEV2): UpstreamTimeoutException: 3DS_V2_CHALLENGE exceeded 1500ms budget"
+      },
+      {
+        "timestamp": "2026-10-08T16:21:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana checkout-api overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-10-08T16:34:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-05: Disabled LaunchDarkly flag flag_3ds_v2_strict_timeout in production."
+      }
+    ],
+    "runbook_used": "RB-05",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Disabled LaunchDarkly flag flag_3ds_v2_strict_timeout in production.",
+    "time_to_resolve_min": 8,
+    "engineer": "Liam O'Connor",
+    "related_deploy_id": null,
+    "occurred_at": "2026-10-08T16:15:00Z",
+    "resolved_at": "2026-10-08T16:26:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2342",
+    "title": "SendGrid 429 rate-limit causing webhook retry queue backup (INC-2342)",
+    "service": "notification-worker",
+    "severity": "SEV3",
+    "env": "prod",
+    "root_cause_slug": "smtp_provider_rate_limit",
+    "root_cause_summary": "SendGrid 429 rate-limit causing webhook retry queue backup",
+    "symptoms": "notification-worker degraded: ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com",
+    "error_signature": "ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com",
+    "error_logs": "2026-10-08 19:00:00 ERROR [notification-worker] ProviderRateLimitError: HTTP 429 Too Many Requests from api.sendgrid.com\n  host=notification-worker-prod-01.internal",
+    "metrics": {
+      "p99_latency_ms": 2124.2,
+      "error_rate_pct": 3.22,
+      "cpu_pct": 86.0,
+      "memory_pct": 76.3,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-10-08T19:00:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Received SEV3 alert for notification-worker."
+      },
+      {
+        "timestamp": "2026-10-08T19:06:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-10-08T19:19:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-07: Enabled NOTIFICATION_RETRY_JITTER=true and drained poisoned payloads to DLQ."
+      }
+    ],
+    "runbook_used": "RB-07",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Enabled NOTIFICATION_RETRY_JITTER=true and drained poisoned payloads to DLQ.",
+    "time_to_resolve_min": 42,
+    "engineer": "Priya Nair",
+    "related_deploy_id": null,
+    "occurred_at": "2026-10-08T19:00:00Z",
+    "resolved_at": "2026-10-08T19:42:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2352",
+    "title": "Under-replicated partitions after spot-node rotation on kafka-ledger (INC-2352)",
+    "service": "kafka-ledger",
+    "severity": "SEV3",
+    "env": "prod",
+    "root_cause_slug": "broker_isr_shrink",
+    "root_cause_summary": "Under-replicated partitions after spot-node rotation on kafka-ledger",
+    "symptoms": "kafka-ledger degraded: NotEnoughReplicasException: Messages are rejected since fewer in-sync replicas exist",
+    "error_signature": "NotEnoughReplicasException: Messages are rejected since fewer in-sync replicas exist",
+    "error_logs": "2026-10-19 19:00:00 ERROR [kafka-ledger] NotEnoughReplicasException: Messages are rejected since fewer in-sync replicas exist\n  host=kafka-ledger-prod-02.internal",
+    "metrics": {
+      "p99_latency_ms": 2794.8,
+      "error_rate_pct": 9.2,
+      "cpu_pct": 43.0,
+      "memory_pct": 54.8,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-10-19T19:00:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Received SEV3 alert for kafka-ledger."
+      },
+      {
+        "timestamp": "2026-10-19T19:06:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-10-19T19:19:00Z",
+        "author": "Marcus Vance",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-04: Completed partition reassignment and waited for ISR catch-up."
+      }
+    ],
+    "runbook_used": "RB-04",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Completed partition reassignment and waited for ISR catch-up.",
+    "time_to_resolve_min": 17,
+    "engineer": "Marcus Vance",
+    "related_deploy_id": null,
+    "occurred_at": "2026-10-19T19:00:00Z",
+    "resolved_at": "2026-10-19T19:17:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2256",
+    "title": "Disk saturation (/var/log full) halting webhook worker and WAL shipper (INC-2256)",
+    "service": "notification-worker",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "disk_full_logging_node",
+    "root_cause_summary": "Disk saturation (/var/log full) halting webhook worker and WAL shipper",
+    "symptoms": "Elevated error rate and latency on notification-worker: OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb'",
+    "error_signature": "OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb'",
+    "error_logs": "CRITICAL [notification-worker-04] OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buffer.flb' (df / = 100%)",
+    "metrics": {
+      "p99_latency_ms": 2202.3,
+      "error_rate_pct": 13.16,
+      "cpu_pct": 51.1,
+      "memory_pct": 84.1,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-10-24T17:15:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Alert triggered on notification-worker (SEV2): OSError: [Errno 28] No space left on device: '/var/log/fluent-bit/buff"
+      },
+      {
+        "timestamp": "2026-10-24T17:21:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Correlated metric spike on Grafana notification-worker overview; pulling logs."
+      },
+      {
+        "timestamp": "2026-10-24T17:34:00Z",
+        "author": "Nadia Benali",
+        "channel": "#inc-war-room",
+        "message": "Applied RB-06: Vacuumed systemd journal to 500M and cleared stale fluent-bit buffer chunks."
+      }
+    ],
+    "runbook_used": "RB-06",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Vacuumed systemd journal to 500M and cleared stale fluent-bit buffer chunks.",
+    "time_to_resolve_min": 22,
+    "engineer": "Nadia Benali",
+    "related_deploy_id": null,
+    "occurred_at": "2026-10-24T17:15:00Z",
+    "resolved_at": "2026-10-24T17:37:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2363",
+    "title": "Redis event-loop stall from unindexed KEYS pattern scan in promo worker (INC-2363)",
+    "service": "redis-cache",
+    "severity": "SEV3",
+    "env": "prod",
+    "root_cause_slug": "lua_script_slowlog",
+    "root_cause_summary": "Redis event-loop stall from unindexed KEYS pattern scan in promo worker",
+    "symptoms": "redis-cache degraded: RedisCommandTimeoutException: Command timed out after 500ms",
+    "error_signature": "RedisCommandTimeoutException: Command timed out after 500ms",
+    "error_logs": "2026-11-02 16:00:00 ERROR [redis-cache] RedisCommandTimeoutException: Command timed out after 500ms\n  host=redis-cache-prod-03.internal",
+    "metrics": {
+      "p99_latency_ms": 2952.4,
+      "error_rate_pct": 4.47,
+      "cpu_pct": 48.5,
+      "memory_pct": 53.9,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-11-02T16:00:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Received SEV3 alert for redis-cache."
+      },
+      {
+        "timestamp": "2026-11-02T16:06:00Z",
+        "author": "Kenji Takahashi",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-11-02T16:19:00Z",
+        "author": "Elena Rostova",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-03: Killed offending Lua script and replaced KEYS with cursor-based SCAN."
+      }
+    ],
+    "runbook_used": "RB-03",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Killed offending Lua script and replaced KEYS with cursor-based SCAN.",
+    "time_to_resolve_min": 17,
+    "engineer": "Elena Rostova",
+    "related_deploy_id": null,
+    "occurred_at": "2026-11-02T16:00:00Z",
+    "resolved_at": "2026-11-02T16:17:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2374",
+    "title": "Row-level lock contention from unthrottled BI analytics export (INC-2374)",
+    "service": "payments-db",
+    "severity": "SEV2",
+    "env": "prod",
+    "root_cause_slug": "blocking_bi_lock",
+    "root_cause_summary": "Row-level lock contention from unthrottled BI analytics export",
+    "symptoms": "payments-db degraded: canceling statement due to lock timeout on relation payments_ledger",
+    "error_signature": "canceling statement due to lock timeout on relation payments_ledger",
+    "error_logs": "2026-11-17 17:00:00 ERROR [payments-db] canceling statement due to lock timeout on relation payments_ledger\n  host=payments-db-prod-01.internal",
+    "metrics": {
+      "p99_latency_ms": 3018.1,
+      "error_rate_pct": 4.81,
+      "cpu_pct": 43.8,
+      "memory_pct": 80.4,
+      "extra": {}
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-11-17T17:00:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Received SEV2 alert for payments-db."
+      },
+      {
+        "timestamp": "2026-11-17T17:06:00Z",
+        "author": "Sofia Alvarez",
+        "channel": "#inc-war-room",
+        "message": "Checked Datadog traces and service logs."
+      },
+      {
+        "timestamp": "2026-11-17T17:19:00Z",
+        "author": "Devon Brooks",
+        "channel": "#inc-war-room",
+        "message": "Resolved via RB-08: Cancelled blocking readonly_bi query PID via pg_cancel_backend."
+      }
+    ],
+    "runbook_used": "RB-08",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Cancelled blocking readonly_bi query PID via pg_cancel_backend.",
+    "time_to_resolve_min": 24,
+    "engineer": "Devon Brooks",
+    "related_deploy_id": null,
+    "occurred_at": "2026-11-17T17:00:00Z",
+    "resolved_at": "2026-11-17T17:24:00Z",
+    "status": "resolved"
+  },
+  {
+    "incident_id": "INC-2452",
+    "title": "checkout-api p99 latency > 4s \u2014 HikariPool-1 connection starvation (INC-2452)",
+    "service": "checkout-api",
+    "severity": "SEV1",
+    "env": "prod",
+    "root_cause_slug": "db_connection_pool_exhaustion",
+    "root_cause_summary": "Leaked or long-held Postgres connections introduced by recent checkout-api deployment exhausted HikariPool-1.",
+    "symptoms": "checkout-api p99 latency > 4.2s, HTTP 503 spikes on POST /v1/payments/authorize, HikariPool-1 pending threads > 120.",
+    "error_signature": "HikariPool-1 - Connection is not available, request timed out after 30000ms",
+    "error_logs": "2026 ERROR [checkout-api] c.z.h.p.HikariPool - HikariPool-1 - Connection is not available, request timed out after 30000ms.\njava.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available\n  at com.northwind.checkout.PaymentRepository.lockOrder(PaymentRepository.java:142)\n  Caused by: org.postgresql.util.PSQLException: FATAL: remaining connection slots are reserved\n  [debug-env] datasource=postgresql://np_app:SuperSecretPass99@payments-db.internal:5432/payments",
+    "metrics": {
+      "p99_latency_ms": 4940.0,
+      "error_rate_pct": 31.8,
+      "cpu_pct": 41.0,
+      "memory_pct": 73.5,
+      "extra": {
+        "active_db_connections": 200,
+        "hikari_pending_threads": 145,
+        "pg_idle_in_tx": 89
+      }
+    },
+    "timeline": [
+      {
+        "timestamp": "2026-11-27T17:18:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "PagerDuty SEV1 fired for checkout-api p99=4.4s after DEP-1198 went live."
+      },
+      {
+        "timestamp": "2026-11-27T17:24:00Z",
+        "author": "Liam O'Connor",
+        "channel": "#inc-war-room",
+        "message": "Confirmed pg_stat_activity maxed out on payments-db with idle-in-transaction connections."
+      },
+      {
+        "timestamp": "2026-11-27T17:37:00Z",
+        "author": "Priya Nair",
+        "channel": "#inc-war-room",
+        "message": "Skipped RB-12 thanks to prior post-mortems. Immediate ArgoCD rollback + pool raise restored p99 < 320ms in 14 minutes."
+      }
+    ],
+    "runbook_used": "RB-01",
+    "runbook_outcome": "worked",
+    "failed_attempts": [],
+    "resolution": "Skipped RB-12 completely; ran RB-01 immediately (rolled back DEP-1198 v2.41.1 + raised Hikari pool ceiling). Resolved in 14 min.",
+    "time_to_resolve_min": 14,
+    "engineer": "Priya Nair",
+    "related_deploy_id": "DEP-1198",
+    "occurred_at": "2026-11-27T17:18:00Z",
+    "resolved_at": "2026-11-27T17:32:00Z",
+    "status": "resolved"
+  }
+]

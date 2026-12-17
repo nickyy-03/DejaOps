@@ -1,0 +1,47 @@
+services:
+  hindsight:
+    image: ghcr.io/vectorize-io/hindsight:latest
+    container_name: dejaops-hindsight
+    ports:
+      - "8888:8888"
+    environment:
+      - HINDSIGHT_API_LLM_PROVIDER=groq
+      - HINDSIGHT_API_LLM_API_KEY=${GROQ_API_KEY}
+      - HINDSIGHT_API_LLM_MODEL=openai/gpt-oss-120b
+    volumes:
+      - hindsight_data:/home/hindsight/.pg0
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8888/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: dejaops-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - HINDSIGHT_BASE_URL=${HINDSIGHT_BASE_URL:-http://hindsight:8888}
+    depends_on:
+      hindsight:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: dejaops-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+volumes:
+  hindsight_data:

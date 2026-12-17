@@ -1,0 +1,149 @@
+[
+  {
+    "runbook_id": "RB-01",
+    "title": "Rollback Latest Service Deploy & Tune Hikari/Postgres Pool",
+    "service": "checkout-api",
+    "risk_level": "low",
+    "summary": "Roll back recent checkout-api deployment via ArgoCD and adjust HikariPool maximumPoolSize + idleTimeout alongside pg_stat_activity verification.",
+    "steps": [
+      "Check recent deployments in ArgoCD / deploy feed within the last 4 hours.",
+      "Inspect pg_stat_activity for idle-in-transaction or connection leak spikes.",
+      "Execute `argocd app rollback checkout-api --revision <prev>` to restore known-good release.",
+      "Apply Helm override raising `hikari.maximumPoolSize` (e.g. 25 -> 45) and `leakDetectionThreshold=15000`.",
+      "Confirm p99 latency < 450ms and HikariPool pending threads == 0 in Grafana."
+    ],
+    "historical_warnings": null
+  },
+  {
+    "runbook_id": "RB-02",
+    "title": "Rotate Expired mTLS / JWKS TLS Certificate on Auth Ingress",
+    "service": "auth-service",
+    "risk_level": "low",
+    "summary": "Force cert-manager Certificate renewal and reload Envoy/Nginx ingress secret for auth-service.",
+    "steps": [
+      "Run `kubectl get certificate -n northwind-prod` and inspect `NotAfter`.",
+      "Trigger cert-manager renewal (`cmctl renew auth-service-tls -n northwind-prod`).",
+      "Verify new serial is served on `:443` via `openssl s_client`.",
+      "Clear downstream JWKS cache in checkout-api."
+    ],
+    "historical_warnings": null
+  },
+  {
+    "runbook_id": "RB-03",
+    "title": "Mitigate Redis Eviction Storm & Restore Session TTLs",
+    "service": "redis-cache",
+    "risk_level": "medium",
+    "summary": "Identify un-expiring hot keys (`session:merchant:*`), apply emergency TTL batch script, and raise maxmemory-policy safety buffer.",
+    "steps": [
+      "Run `redis-cli --hotkeys` and `INFO stats` (`evicted_keys`, `used_memory_rss`).",
+      "Check recent deploys touching Redis key prefixes without `EXPIRE`.",
+      "Run rate-limited TTL backfill job for keys matching `session:merchant:*` with `TTL == -1`.",
+      "Scale Redis read replica memory tier or pause non-critical analytics caching."
+    ],
+    "historical_warnings": null
+  },
+  {
+    "runbook_id": "RB-04",
+    "title": "Stabilize Kafka Consumer Lag After Partition Rebalance",
+    "service": "kafka-ledger",
+    "risk_level": "low",
+    "summary": "Tune `max.poll.records` / `max.poll.interval.ms` and switch consumers to CooperativeStickyAssignor to stop rebalance storms.",
+    "steps": [
+      "Inspect consumer group lag (`kafka-consumer-groups --describe --group ledger-settlement-v2`).",
+      "Check broker logs for `CommitFailedException` or `RebalanceInProgressException`.",
+      "Lower `max.poll.records` from 500 to 100 and raise `max.poll.interval.ms` to 600000.",
+      "Rolling restart kafka-ledger consumer pods one-by-one."
+    ],
+    "historical_warnings": null
+  },
+  {
+    "runbook_id": "RB-05",
+    "title": "Kill Bad Feature Flag Rollout in LaunchDarkly / ConfigStore",
+    "service": "checkout-api",
+    "risk_level": "low",
+    "summary": "Immediately disable suspect feature flag causing downstream timeouts or serialization errors without requiring a code deploy.",
+    "steps": [
+      "Compare incident start timestamp against recent LaunchDarkly audit log events.",
+      "Toggle flag `OFF` for 100% of `prod` traffic.",
+      "Watch HTTP 502/504 error rate drop on Datadog checkout dashboard."
+    ],
+    "historical_warnings": null
+  },
+  {
+    "runbook_id": "RB-06",
+    "title": "Reclaim Disk Space on Logging / WAL Volume",
+    "service": "notification-worker",
+    "risk_level": "low",
+    "summary": "Vacuum oversized systemd journal logs, rotate stale fluent-bit buffers, and verify WAL archive shipping.",
+    "steps": [
+      "SSH/exec into affected node and run `df -h` and `du -xh /var/log | sort -hr | head -n 15`.",
+      "Run `journalctl --vacuum-size=500M` and truncate rotated `.gz` logs older than 3 days.",
+      "Confirm pg_wal / fluent-bit queue resumes draining."
+    ],
+    "historical_warnings": null
+  },
+  {
+    "runbook_id": "RB-07",
+    "title": "Drain Stuck Dead-Letter Queue & Throttle Retry Backoff",
+    "service": "notification-worker",
+    "risk_level": "low",
+    "summary": "Pause webhook retry storm to failing SMTP/SMS provider and route poisoned payloads to DLQ.",
+    "steps": [
+      "Check SQS/RabbitMQ DLQ depth and downstream provider HTTP 429 rate.",
+      "Enable exponential backoff override (`NOTIFICATION_RETRY_JITTER=true`).",
+      "Move malformed payloads with >10 attempts to `notif-dlq-archive`."
+    ],
+    "historical_warnings": null
+  },
+  {
+    "runbook_id": "RB-08",
+    "title": "Terminate Long-Running Analytic Queries Blocking Locks",
+    "service": "payments-db",
+    "risk_level": "medium",
+    "summary": "Identify blocking PIDs in `pg_locks` and safely cancel (`pg_cancel_backend`) runaway reporting queries.",
+    "steps": [
+      "Query `pg_stat_activity` joined with `pg_locks` for `wait_event_type = 'Lock'`.",
+      "Verify blocking PID belongs to `readonly_bi` rather than `np_payments_writer`.",
+      "Execute `SELECT pg_cancel_backend(<pid>);` (avoid `pg_terminate_backend` unless hung)."
+    ],
+    "historical_warnings": null
+  },
+  {
+    "runbook_id": "RB-09",
+    "title": "Scale Auth Token Verification Workers & Flush Stale OAuth Sessions",
+    "service": "auth-service",
+    "risk_level": "low",
+    "summary": "Scale HPA minReplicas during login bursts and clear corrupted OAuth state entries.",
+    "steps": [
+      "Check auth-service CPU throttling and `/oauth/token` p99 latency.",
+      "Temporarily patch HPA `minReplicas=12`.",
+      "Verify Redis session cache hit ratio > 96%."
+    ],
+    "historical_warnings": null
+  },
+  {
+    "runbook_id": "RB-10",
+    "title": "Failover Read-Replica Traffic & Rebuild Corrupted Postgres Index",
+    "service": "payments-db",
+    "risk_level": "high",
+    "summary": "Drain read traffic from degraded Postgres replica and run `REINDEX CONCURRENTLY`.",
+    "steps": [
+      "Inspect `pg_stat_replication` lag and I/O wait.",
+      "Remove lagging replica from read service endpoint.",
+      "Run `REINDEX INDEX CONCURRENTLY idx_ledger_merchant_created;`."
+    ],
+    "historical_warnings": null
+  },
+  {
+    "runbook_id": "RB-12",
+    "title": "Restart payments-db",
+    "service": "payments-db",
+    "risk_level": "destructive",
+    "summary": "Legacy SOP: Perform an immediate rolling restart of the primary payments-db Postgres cluster to clear stuck connections.",
+    "steps": [
+      "Drain active connections or force-restart primary `payments-db-01` via RDS/Patroni.",
+      "Wait for primary recovery (~4 minutes) and monitor checkout-api."
+    ],
+    "historical_warnings": "DEPRECATED TRAP: Looks intuitive when HikariPool reports 'Connection is not available', but force-restarting payments-db drops in-flight transactions and pool exhausts again within 10 minutes if the leaking checkout-api deploy or undersized pool is not fixed."
+  }
+]
